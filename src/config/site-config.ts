@@ -12,34 +12,32 @@ const company = {
   companyName: "PariShree Tours & Travels",
   companyAddress: "Bhekrai Nagar, Hadapsar, Pune, Maharashtra 411028",
   companyMobileNo: "+91 77981 55013",
-  companyEmail: "info@parishreetravels.com",
+  companyEmail: "parishreetravels@gmail.com",
   companyLogoUrl: "",
   supportContact: "+91 78877 43476",
   defaultCurrency: "INR",
   salesOffice: {
     name: "Sales Office",
     address: "Mumbai, Maharashtra, India",
-    mobile: "+91 9860174562",
-    email: "sales@parishreetravels.com"
+    mobile: "+91 77981 55013",
+    email: "parishreetravels@gmail.com"
   },
   supportOffice: {
     name: "Support Office",
     address: "Nashik, Maharashtra, India",
-    mobile: "+91 8600940234",
-    email: "support@parishreetravels.com"
+    mobile: "+91 77981 55013",
+    email: "parishreetravels@gmail.com"
   },
   email: {
     provider: "smtp",
     sendFrom: {
       name: "PariShree Tours & Travels",
-      email: "bookings@parishreetravels.com"
+      email: "bhuktarebkb@gmail.com"
     },
     sendToAdmin: [
-      "info@parishreetravels.com",
-      "sales@parishreetravels.com",
-      "support@parishreetravels.com"
+      "parishreetravels@gmail.com"
     ],
-    replyTo: "support@parishreetravels.com",
+    replyTo: "parishreetravels@gmail.com",
     templates: {
       quotationAdmin: {
         subject: "New quotation request - PariShree Tours & Travels",

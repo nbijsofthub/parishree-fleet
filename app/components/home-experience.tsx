@@ -3,19 +3,21 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig, type FleetVehicle } from "@/src/config/site-config";
-import { getTodayInIndia } from "@/src/lib/date-utils";
+import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
 
 export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
+  const tomorrow = getTomorrowInIndia();
   const [serviceType, setServiceType] = useState<keyof FleetByType>("outstation");
   const [vehicleType, setVehicleType] = useState("all");
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [bookingNotice, setBookingNotice] = useState("");
   const [searchNotice, setSearchNotice] = useState("");
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [startDate, setStartDate] = useState(tomorrow);
+  const [endDate, setEndDate] = useState(tomorrow);
+  const [bookingDate, setBookingDate] = useState(tomorrow);
   const pickupRef = useRef<HTMLInputElement>(null);
   const firstDropRef = useRef<HTMLInputElement>(null);
   const lastDropRef = useRef<HTMLInputElement>(null);
@@ -24,7 +26,6 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
     vehicleType === "all" ||
     vehicle.segment.toLowerCase().includes(vehicleType.toLowerCase())
   );
-  const today = getTodayInIndia();
 
   useEffect(() => {
     if (!bookingOpen) return;
@@ -53,6 +54,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
   function openBooking(vehicleName: string) {
     setSelectedVehicle(vehicleName);
     setBookingNotice("");
+    setBookingDate(tomorrow);
     setBookingOpen(true);
   }
 
@@ -162,7 +164,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
                 <input
                   type="date"
                   aria-label="Start date"
-                  min={today}
+                  min={tomorrow}
                   value={startDate}
                   onChange={(event) => {
                     const nextStartDate = event.target.value;
@@ -176,7 +178,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
                 <input
                   type="date"
                   aria-label="End date"
-                  min={startDate || today}
+                  min={startDate || tomorrow}
                   value={endDate}
                   onChange={(event) => setEndDate(event.target.value)}
                 />
@@ -291,7 +293,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
             <div className="form-group"><label htmlFor="booking-email">Email</label><div className="input-icon"><span aria-hidden="true">@</span><input id="booking-email" name="email" type="email" autoComplete="email" /></div></div>
             <div className="form-group"><label htmlFor="booking-pickup">Pickup location</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-pickup" name="pickup" required /></div></div>
             <div className="form-group"><label htmlFor="booking-drop">Drop location</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-drop" name="drop" required /></div></div>
-            <div className="form-group"><label htmlFor="booking-date">Travel date</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-date" name="date" type="date" min={today} required /></div></div>
+            <div className="form-group"><label htmlFor="booking-date">Travel date</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-date" name="date" type="date" min={tomorrow} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required /></div></div>
             <button type="submit" className="btn-primary">Send enquiry <span aria-hidden="true">→</span></button>
           </form>
           {bookingNotice && <p className="form-status" role="status">{bookingNotice}</p>}

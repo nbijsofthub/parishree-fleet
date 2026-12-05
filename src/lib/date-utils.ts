@@ -12,3 +12,9 @@ export function getTodayInIndia(): string {
 
   return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
 }
+
+export function getTomorrowInIndia(): string {
+  const tomorrow = new Date(`${getTodayInIndia()}T00:00:00.000Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  return tomorrow.toISOString().slice(0, 10);
+}

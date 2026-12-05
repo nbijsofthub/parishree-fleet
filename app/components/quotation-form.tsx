@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { getTodayInIndia } from "@/src/lib/date-utils";
+import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
 export function QuotationForm() {
   const router = useRouter();
+  const tomorrow = getTomorrowInIndia();
   const [notice, setNotice] = useState("");
-  const [pickupDate, setPickupDate] = useState("");
-  const [dropDate, setDropDate] = useState("");
+  const [pickupDate, setPickupDate] = useState(tomorrow);
+  const [dropDate, setDropDate] = useState(tomorrow);
   const [isSending, setIsSending] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
-  const today = getTodayInIndia();
 
   const dismissSuccess = useCallback(() => {
     setSuccessOpen(false);
@@ -65,8 +65,8 @@ export function QuotationForm() {
       }
 
       formElement.reset();
-      setPickupDate("");
-      setDropDate("");
+      setPickupDate(tomorrow);
+      setDropDate(tomorrow);
       setSuccessOpen(true);
     } catch (error) {
       console.error("Failed to submit quotation request.", error);
@@ -114,7 +114,7 @@ export function QuotationForm() {
               id="quote-pickup-date"
               name="pickupDate"
               type="date"
-              min={today}
+              min={tomorrow}
               value={pickupDate}
               onChange={(event) => {
                 const nextPickupDate = event.target.value;
@@ -130,7 +130,7 @@ export function QuotationForm() {
               id="quote-drop-date"
               name="dropDate"
               type="date"
-              min={pickupDate || today}
+              min={pickupDate || tomorrow}
               value={dropDate}
               onChange={(event) => setDropDate(event.target.value)}
               required

@@ -37,8 +37,8 @@ export default async function ContactPage() {
         </div>
         <div className="map-wrap">
           <iframe
-            title="Map showing Pune"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d241317.116098!2d73.722!3d18.5246!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101:0x828d43bf9d9ee343!2sPune!5e0!3m2!1sen!2sin!4v1700000000000"
+            title="Map showing # Star - Bhekrai Nagar, Fursungi"
+            src="https://maps.google.com/maps?q=%23+Star+-+Bhekrai+Nagar%2C+Fursungi%2C+Pune%2C+Maharashtra%2C+India&output=embed"
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

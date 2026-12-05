@@ -1,6 +1,6 @@
 import { EmailConfigurationError, sendQuotationEmails } from "@/src/lib/email-service";
 import { siteConfig } from "@/src/config/site-config";
-import { getTodayInIndia } from "@/src/lib/date-utils";
+import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
 interface QuotationRequest {
   name: string;
@@ -65,13 +65,13 @@ function validateQuotation(body: Record<string, unknown>): QuotationRequest | nu
   }
 
   const validVehicleTypes = siteConfig.booking.vehicleCategories.map(({ value }) => value);
-  const today = getTodayInIndia();
+  const tomorrow = getTomorrowInIndia();
 
   if (
     !validVehicleTypes.includes(vehicleType) ||
     !isValidDate(pickupDate) ||
     !isValidDate(dropDate) ||
-    pickupDate < today ||
+    pickupDate < tomorrow ||
     dropDate < pickupDate
   ) {
     return null;
