@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/services", label: "Services" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
+  { href: "/quotation", label: "Quotation" }
+];
+
+export function SiteHeader({ companyName }: { companyName: string }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <nav className={`navbar${menuOpen ? " menu-open" : ""}`} aria-label="Main navigation">
+      <Link href="/" className="logo">{companyName}</Link>
+      <button
+        className="nav-menu-toggle"
+        type="button"
+        aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={menuOpen}
+        aria-controls="primary-links"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {menuOpen ? "Close" : "Menu"}
+      </button>
+      <ul className="nav-links" id="primary-links">
+        {links.map(({ href, label }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className={pathname === href ? "active" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/signin" className="btn-secondary">Sign In <span aria-hidden="true">↗</span></Link>
+    </nav>
+  );
+}

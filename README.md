@@ -1,0 +1,52 @@
+# PariShree Fleet
+
+The website uses the Next.js App Router with the existing JSON configuration and fleet data as its current data source.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` after the development server starts. For production, run `npm run build` and then `npm start`.
+
+## Structure
+
+```text
+app/                 React routes, shared components, app styles, and API routes
+src/config/          Central typed company, fleet, and booking configuration
+src/lib/             Accessors for site configuration
+```
+
+Requests to the old `.html` URLs redirect to their React route equivalents. The retired static pages and browser modules have been removed. The active Next.js site uses `app/globals.css`.
+
+Company details, fleet vehicles, booking options, and popular routes are maintained together in `src/config/site-config.ts` through the exported `siteConfig` object. Fleet categories share one vehicle catalog and generate the existing service-specific IDs. Previous `/data/*.json` URLs redirect to the corresponding read-only API routes.
+
+## Data APIs
+
+- `GET /api/company` reads the company profile from `siteConfig.company`.
+- `GET /api/fleet?type=self-drive&vehicleType=all` reads the configured fleet and supports `airport`, `city`, `outstation`, `intercity`, `self-drive`, and `vision-plus` types.
+- `POST /api/quotation` validates a quotation request and emails the configured admin recipients and customer.
+- The company, fleet, and booking configuration is centralized in `src/config/site-config.ts`.
+- Quotation submissions are sent to the configured admin recipients, with a confirmation email to the customer. The success popup is shown only after both emails are accepted by the SMTP server. Sign-in remains UI-only and does not send or store credentials.
+- To connect a lightweight database later, replace the accessors in `src/lib/data-source.ts`; no database provider or booking-write endpoint is configured yet.
+
+## Quotation email setup
+
+1. Copy `.env.example` to `.env.local` and set your SMTP host, port, username, and password. Keep `.env.local` private; it is ignored by Git.
+2. In `src/config/site-config.ts`, update `company.email.sendFrom`, `company.email.sendToAdmin`, and the `quotationAdmin` and `quotationCustomer` template subjects and bodies.
+3. Restart the development server after changing environment variables.
+
+Templates support `{{name}}`, `{{email}}`, `{{phone}}`, `{{pickup}}`, `{{drop}}`, `{{pickupDate}}`, `{{dropDate}}`, `{{vehicleType}}`, `{{requirements}}`, `{{companyName}}`, and `{{replyTo}}`. Without valid SMTP settings or if either email fails, the form reports an error instead of showing a sent confirmation.
+
+## Azure App Service deployment
+
+The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds the Next.js standalone output and deploys it to a Linux Azure App Service on pushes to `main` or when manually triggered.
+
+1. Create a Linux Web App using Node.js 22. Set its startup command to `node server.js`.
+2. In GitHub repository **Settings → Secrets and variables → Actions**, add the `AZURE_WEBAPP_NAME` variable and the `AZURE_WEBAPP_PUBLISH_PROFILE` secret from the Web App's publish profile.
+3. In Azure App Service **Settings → Environment variables**, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS`. Keep the SMTP password in Azure settings or reference it from Azure Key Vault; don't put it in the repository or GitHub workflow.
+4. Configure the sender, admin recipients, and email templates in `src/config/site-config.ts`. The SMTP account must be allowed to send as the configured sender address.
+
+SMTP settings are read at runtime, so adding them in Azure doesn't require exposing them to the GitHub build. Restart the Web App after changing its application settings.
