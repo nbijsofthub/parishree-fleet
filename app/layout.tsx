@@ -4,6 +4,8 @@ import { SiteHeader } from "@/app/components/site-header";
 import { getCompanyConfig } from "@/src/lib/data-source";
 import "./globals.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ??
