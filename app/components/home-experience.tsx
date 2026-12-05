@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig, type FleetVehicle } from "@/src/config/site-config";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
@@ -9,56 +9,102 @@ type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", Fleet
 
 export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
   const tomorrow = getTomorrowInIndia();
-  const [serviceType, setServiceType] = useState<keyof FleetByType>("outstation");
-  const [vehicleType, setVehicleType] = useState("all");
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [bookingNotice, setBookingNotice] = useState("");
   const [searchNotice, setSearchNotice] = useState("");
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [isBookingSending, setIsBookingSending] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [pickupLocation, setPickupLocation] = useState("Pune, Maharashtra");
+  const [dropLocation, setDropLocation] = useState("Mumbai, Maharashtra");
   const [startDate, setStartDate] = useState(tomorrow);
   const [endDate, setEndDate] = useState(tomorrow);
   const [bookingDate, setBookingDate] = useState(tomorrow);
-  const pickupRef = useRef<HTMLInputElement>(null);
-  const firstDropRef = useRef<HTMLInputElement>(null);
-  const lastDropRef = useRef<HTMLInputElement>(null);
 
-  const vehicles = fleetByType[serviceType].filter((vehicle) =>
-    vehicleType === "all" ||
-    vehicle.segment.toLowerCase().includes(vehicleType.toLowerCase())
+  const vehicles = Array.from(
+    new Map(
+      Object.values(fleetByType).flat().map((vehicle) => [vehicle.model, vehicle] as const)
+    ).values()
   );
 
   useEffect(() => {
     if (!bookingOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setBookingOpen(false);
+      if (event.key === "Escape" && !isBookingSending) setBookingOpen(false);
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [bookingOpen]);
+  }, [bookingOpen, isBookingSending]);
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSearchNotice(`Showing ${vehicles.length} vehicles for your selected service.`);
+    setSearchNotice(
+      `Explore ${vehicles.length} vehicle options for ${pickupLocation.trim()} to ${dropLocation.trim()}.`
+    );
     document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  function handleBookingSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleBookingSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBookingNotice(
-      "Your booking was not sent: booking storage is not configured yet. Please contact us to arrange your ride."
+    if (isBookingSending) return;
+
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
+    const payload = Object.fromEntries(
+      Array.from(formData.entries(), ([key, value]) => [key, String(value)])
     );
+    payload.enquiryAbout = selectedVehicle || "General journey enquiry";
+
+    setBookingNotice("");
+    setIsBookingSending(true);
+
+    try {
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result: unknown = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message =
+          isResponseObject(result) && typeof result.error === "string"
+            ? result.error
+            : "We couldn't send your enquiry right now. Please try again.";
+        setBookingNotice(message);
+        return;
+      }
+
+      if (!isResponseObject(result) || result.success !== true) {
+        setBookingNotice("We couldn't confirm that your enquiry was sent. Please try again.");
+        return;
+      }
+
+      formElement.reset();
+      setBookingDate(tomorrow);
+      setBookingNotice("");
+      setBookingOpen(false);
+      setBookingSuccess(true);
+    } catch (error) {
+      console.error("Failed to submit homepage enquiry.", error);
+      setBookingNotice("We couldn't reach the email service. Please try again in a moment.");
+    } finally {
+      setIsBookingSending(false);
+    }
   }
 
   function openBooking(vehicleName: string) {
     setSelectedVehicle(vehicleName);
     setBookingNotice("");
+    setBookingSuccess(false);
     setBookingDate(tomorrow);
     setBookingOpen(true);
   }
 
   function closeBooking() {
+    if (isBookingSending) return;
     setBookingOpen(false);
   }
 
@@ -119,79 +165,107 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
           <form onSubmit={handleSearch}>
             <div className="booking-heading">
               <h2>Where will the road take you?</h2>
-              <p>Tell us a little about your trip to get started.</p>
-            </div>
-            <div className="service-options">
-              <div className="radio-group" role="radiogroup" aria-label="Service type">
-                {siteConfig.booking.serviceOptions.map((option) => (
-                  <label className="radio-label" key={option.value}>
-                    <input
-                      type="radio"
-                      name="service_type"
-                      value={option.value}
-                      checked={serviceType === option.value}
-                      onChange={() => setServiceType(option.value)}
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
+              <p>Choose your pickup, destination, and travel dates.</p>
             </div>
             <div className="form-grid booking-search-grid">
-              <div className="input-box">
-                <label htmlFor="pickup">Pickup Address</label>
+              <div className="input-box booking-pickup">
+                <label htmlFor="pickup">Pickup location</label>
                 <div className="input-field">
-                  <input id="pickup" ref={pickupRef} defaultValue="Pune, Maharashtra" />
-                  <button type="button" className="clear-btn" aria-label="Clear pickup address" onClick={() => { if (pickupRef.current) pickupRef.current.value = ""; pickupRef.current?.focus(); }}>×</button>
+                  <span className="booking-location-icon" aria-hidden="true">⌖</span>
+                  <input
+                    id="pickup"
+                    name="pickup"
+                    list="booking-locations"
+                    value={pickupLocation}
+                    onChange={(event) => setPickupLocation(event.target.value)}
+                    placeholder="Enter pickup location"
+                    required
+                  />
+                  {pickupLocation && (
+                    <button
+                      type="button"
+                      className="clear-btn"
+                      aria-label="Clear pickup location"
+                      onClick={() => setPickupLocation("")}
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="input-box">
-                <label htmlFor="firstDrop">First Drop Address</label>
+              <button
+                className="swap-locations"
+                type="button"
+                aria-label="Swap pickup and drop locations"
+                onClick={() => {
+                  setPickupLocation(dropLocation);
+                  setDropLocation(pickupLocation);
+                }}
+              >
+                <span aria-hidden="true">⇄</span>
+              </button>
+              <div className="input-box booking-drop">
+                <label htmlFor="dropoff">Drop location</label>
                 <div className="input-field">
-                  <input id="firstDrop" ref={firstDropRef} defaultValue="Hadapsar Gadital, Hadapsar" />
-                  <button type="button" className="clear-btn" aria-label="Clear first drop address" onClick={() => { if (firstDropRef.current) firstDropRef.current.value = ""; firstDropRef.current?.focus(); }}>×</button>
+                  <span className="booking-location-icon" aria-hidden="true">⌖</span>
+                  <input
+                    id="dropoff"
+                    name="dropoff"
+                    list="booking-locations"
+                    value={dropLocation}
+                    onChange={(event) => setDropLocation(event.target.value)}
+                    placeholder="Enter drop location"
+                    required
+                  />
+                  {dropLocation && (
+                    <button
+                      type="button"
+                      className="clear-btn"
+                      aria-label="Clear drop location"
+                      onClick={() => setDropLocation("")}
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="input-box">
-                <label htmlFor="lastDrop">Last Drop Address</label>
-                <div className="input-field">
-                  <input id="lastDrop" ref={lastDropRef} defaultValue="Mumbai, Maharashtra" />
-                  <button type="button" className="clear-btn" aria-label="Clear last drop address" onClick={() => { if (lastDropRef.current) lastDropRef.current.value = ""; lastDropRef.current?.focus(); }}>×</button>
-                </div>
-              </div>
-              <label className="date-box">
+              <label className="date-box booking-start-date">
                 <span>Start Date</span>
                 <input
                   type="date"
                   aria-label="Start date"
                   min={tomorrow}
                   value={startDate}
+                  required
                   onChange={(event) => {
                     const nextStartDate = event.target.value;
                     setStartDate(nextStartDate);
-                    if (endDate && endDate < nextStartDate) setEndDate("");
+                    if (endDate < nextStartDate) setEndDate(nextStartDate);
                   }}
                 />
               </label>
-              <label className="date-box">
+              <label className="date-box booking-end-date">
                 <span>End Date</span>
                 <input
                   type="date"
                   aria-label="End date"
                   min={startDate || tomorrow}
                   value={endDate}
+                  required
                   onChange={(event) => setEndDate(event.target.value)}
                 />
               </label>
-              <div className="input-box">
-                <label htmlFor="vehicleType">Vehicle Type</label>
-                <select id="vehicleType" value={vehicleType} onChange={(event) => setVehicleType(event.target.value)}>
-                  {siteConfig.booking.vehicleCategories.map((category) => (
-                    <option key={category.value} value={category.value}>{category.label}</option>
-                  ))}
-                </select>
-              </div>
-              <button type="submit" className="submit-btn">Find your ride <span aria-hidden="true">→</span></button>
+              <datalist id="booking-locations">
+                <option value="Pune, Maharashtra" />
+                <option value="Mumbai, Maharashtra" />
+                <option value="Nashik, Maharashtra" />
+                <option value="Pune Airport, Lohegaon" />
+                <option value="Pune Railway Station" />
+                <option value="Star - Bhekrai Nagar, Fursungi" />
+              </datalist>
+              <button type="submit" className="submit-btn booking-search-submit">
+                Find your ride <span aria-hidden="true">→</span>
+              </button>
             </div>
             {searchNotice && <p className="form-status" role="status">{searchNotice}</p>}
           </form>
@@ -225,7 +299,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
             ))}
           </div>
         ) : (
-          <p>No vehicles match that category. Try another vehicle type.</p>
+          <p>No vehicles are listed right now. Please contact us to discuss your journey.</p>
         )}
       </section>
 
@@ -280,25 +354,55 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
         aria-labelledby="booking-title"
         aria-hidden={!bookingOpen}
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closeBooking();
+          if (event.target === event.currentTarget && !isBookingSending) closeBooking();
         }}
       >
         <div className="modal-content">
-          <button className="modal-close" type="button" aria-label="Close booking form" onClick={closeBooking}>×</button>
+          <button className="modal-close" type="button" aria-label="Close booking form" onClick={closeBooking} disabled={isBookingSending}>×</button>
           <span className="eyebrow">Let’s make it happen</span>
           <h2 id="booking-title">Enquire about{selectedVehicle ? ` ${selectedVehicle}` : " your ride"}</h2>
           <form className="booking-form-modal" onSubmit={handleBookingSubmit}>
             <div className="form-group"><label htmlFor="booking-name">Full name</label><div className="input-icon"><span aria-hidden="true">✦</span><input id="booking-name" name="name" autoComplete="name" required /></div></div>
             <div className="form-group"><label htmlFor="booking-phone">Phone number</label><div className="input-icon"><span aria-hidden="true">↗</span><input id="booking-phone" name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={10} pattern="[0-9]{10}" /></div></div>
-            <div className="form-group"><label htmlFor="booking-email">Email</label><div className="input-icon"><span aria-hidden="true">@</span><input id="booking-email" name="email" type="email" autoComplete="email" /></div></div>
+            <div className="form-group"><label htmlFor="booking-email">Email</label><div className="input-icon"><span aria-hidden="true">@</span><input id="booking-email" name="email" type="email" autoComplete="email" required /></div></div>
             <div className="form-group"><label htmlFor="booking-pickup">Pickup location</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-pickup" name="pickup" required /></div></div>
             <div className="form-group"><label htmlFor="booking-drop">Drop location</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-drop" name="drop" required /></div></div>
-            <div className="form-group"><label htmlFor="booking-date">Travel date</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-date" name="date" type="date" min={tomorrow} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required /></div></div>
-            <button type="submit" className="btn-primary">Send enquiry <span aria-hidden="true">→</span></button>
+            <div className="form-group"><label htmlFor="booking-date">Travel date</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-date" name="travelDate" type="date" min={tomorrow} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required /></div></div>
+            <button type="submit" className="btn-primary" disabled={isBookingSending} aria-busy={isBookingSending}>
+              {isBookingSending ? (
+                <>
+                  <span className="button-spinner" aria-hidden="true" />
+                  Sending enquiry...
+                </>
+              ) : (
+                <>
+                  Send enquiry <span aria-hidden="true">→</span>
+                </>
+              )}
+            </button>
           </form>
-          {bookingNotice && <p className="form-status" role="status">{bookingNotice}</p>}
+          {bookingNotice && <p className="form-status" role="alert">{bookingNotice}</p>}
         </div>
       </div>
+      {bookingSuccess && (
+        <div className="booking-success-toast" role="status">
+          <p>
+            <strong>Thank you!</strong>
+            We’ve received your enquiry. Our team will contact you soon.
+          </p>
+          <button
+            type="button"
+            aria-label="Dismiss enquiry confirmation"
+            onClick={() => setBookingSuccess(false)}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </>
   );
+}
+
+function isResponseObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

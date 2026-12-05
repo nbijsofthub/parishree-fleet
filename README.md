@@ -28,17 +28,18 @@ Company details, fleet vehicles, booking options, and popular routes are maintai
 - `GET /api/company` reads the company profile from `siteConfig.company`.
 - `GET /api/fleet?type=self-drive&vehicleType=all` reads the configured fleet and supports `airport`, `city`, `outstation`, `intercity`, `self-drive`, and `vision-plus` types.
 - `POST /api/quotation` validates a quotation request and emails the configured admin recipients and customer.
+- `POST /api/enquiry` validates a homepage vehicle or route enquiry and emails the configured admin recipients and customer.
 - The company, fleet, and booking configuration is centralized in `src/config/site-config.ts`.
-- Quotation submissions are sent to the configured admin recipients, with a confirmation email to the customer. The success popup is shown only after both emails are accepted by the SMTP server. Sign-in remains UI-only and does not send or store credentials.
+- Quotation and homepage enquiry submissions are sent to the configured admin recipients, with a confirmation email to the customer. Success is shown only after both emails are accepted by the SMTP server. Sign-in remains UI-only and does not send or store credentials.
 - To connect a lightweight database later, replace the accessors in `src/lib/data-source.ts`; no database provider or booking-write endpoint is configured yet.
 
-## Quotation email setup
+## Email setup
 
 1. Copy `.env.example` to `.env.local` and set your SMTP host, port, username, and password. Keep `.env.local` private; it is ignored by Git.
-2. In `src/config/site-config.ts`, update `company.email.sendFrom`, `company.email.sendToAdmin`, and the `quotationAdmin` and `quotationCustomer` template subjects and bodies.
+2. In `src/config/site-config.ts`, update `company.email.sendFrom`, `company.email.sendToAdmin`, and the quotation and enquiry template subjects and bodies.
 3. Restart the development server after changing environment variables.
 
-Templates support `{{name}}`, `{{email}}`, `{{phone}}`, `{{pickup}}`, `{{drop}}`, `{{pickupDate}}`, `{{dropDate}}`, `{{vehicleType}}`, `{{requirements}}`, `{{companyName}}`, and `{{replyTo}}`. Without valid SMTP settings or if either email fails, the form reports an error instead of showing a sent confirmation.
+Templates support `{{name}}`, `{{email}}`, `{{phone}}`, `{{pickup}}`, `{{drop}}`, `{{pickupDate}}`, `{{dropDate}}`, `{{travelDate}}`, `{{enquiryAbout}}`, `{{vehicleType}}`, `{{requirements}}`, `{{companyName}}`, and `{{replyTo}}`. Without valid SMTP settings or if either email fails, the form reports an error instead of showing a sent confirmation.
 
 ## Azure App Service deployment
 

@@ -197,13 +197,20 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .booking-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .booking-heading h2 { margin: 0; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
 .booking-heading p { margin: 0; color: var(--muted); font-size: 12px; }
-.service-options { margin-bottom: 22px; }
-.radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
-.radio-label { display: flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 4px; color: #536057; cursor: pointer; font-size: 12px; font-weight: 600; transition: background .2s, border-color .2s, color .2s; }
-.radio-label:has(input:checked) { border-color: var(--green); background: var(--green-soft); color: var(--green); }
-.radio-label input { width: 14px; height: 14px; margin: 0; accent-color: var(--green); }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px; }
-.booking-search-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; margin-bottom: 0; }
+.booking-search-grid {
+  grid-template-columns: minmax(0, 1.15fr) 42px minmax(0, 1.15fr) minmax(125px, .8fr) minmax(125px, .8fr) auto;
+  grid-template-areas: "pickup swap drop start end submit";
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 0;
+}
+.booking-search-grid .booking-pickup { grid-area: pickup; }
+.booking-search-grid .swap-locations { grid-area: swap; }
+.booking-search-grid .booking-drop { grid-area: drop; }
+.booking-search-grid .booking-start-date { grid-area: start; }
+.booking-search-grid .booking-end-date { grid-area: end; }
+.booking-search-grid .booking-search-submit { grid-area: submit; width: auto; min-width: 140px; white-space: nowrap; }
 .input-box, .date-box { display: block; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
 .input-box:focus-within, .date-box:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22, 76, 59, .08); }
 .input-box label, .date-box > span { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -211,9 +218,13 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .input-field input, .input-box select, .date-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
 .input-field input { padding: 2px 0; }
 .input-box select, .date-box input { min-height: 24px; }
+.booking-location-icon { flex: 0 0 auto; color: var(--green); font-size: 17px; line-height: 1; }
 .clear-btn { padding: 0 4px; border: 0; background: transparent; color: #89938d; font-size: 19px; line-height: 1; }
 .clear-btn:hover { color: var(--green); }
-.booking-search-grid .submit-btn { grid-column: 4; width: 100%; }
+.swap-locations { display: grid; width: 38px; height: 38px; place-items: center; align-self: center; justify-self: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #f7f6f1; color: var(--green); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.swap-locations:hover { border-color: var(--green); background: var(--green-soft); }
+.swap-locations span { display: block; font-size: 19px; line-height: 1; transition: transform .2s; }
+.swap-locations:hover span { transform: rotate(180deg); }
 .bottom-accent-bar { height: 3px; background: linear-gradient(90deg, var(--gold), var(--green)); }
 .form-status { margin: 14px 0 0; padding: 11px 14px; border: 1px solid #ead8aa; border-radius: 4px; background: #fff8e7; color: #684d00; font-size: 13px; }
 
@@ -342,14 +353,22 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .quotation-success p { margin-bottom: 22px; color: var(--muted); }
 .booking-form-modal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .booking-form-modal button[type="submit"] { grid-column: 1 / -1; }
+.booking-success-toast { position: fixed; z-index: 60; right: 24px; bottom: 24px; display: flex; width: min(440px, calc(100% - 32px)); align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 6px; background: var(--paper); box-shadow: var(--shadow); color: var(--ink); }
+.booking-success-toast p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.booking-success-toast strong { display: block; margin-bottom: 3px; color: var(--green-deep); font-family: Georgia, serif; font-size: 17px; font-weight: 500; }
+.booking-success-toast button { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+.booking-success-toast button:hover { background: var(--green-soft); color: var(--green); }
 
 @media (max-width: 920px) {
   .navbar { gap: 14px; }
   .nav-links { gap: 0; }
   .nav-links a { padding: 9px 8px; font-size: 12px; }
   .navbar > .btn-secondary { padding: 0 13px; }
-  .booking-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .booking-search-grid .submit-btn { grid-column: auto; }
+  .booking-search-grid {
+    grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "pickup swap drop drop" "start start end end" "submit submit submit submit";
+  }
+  .booking-search-grid .booking-search-submit { width: 100%; }
   .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -375,10 +394,14 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   .booking-body { padding: 22px 17px; }
   .booking-heading { display: block; }
   .booking-heading h2 { margin-bottom: 4px; font-size: 21px; }
-  .service-options { margin-bottom: 17px; }
-  .radio-group { gap: 6px; }
-  .radio-label { padding: 8px 9px; font-size: 11px; }
-  .booking-search-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .booking-search-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "pickup pickup pickup pickup" "swap swap swap swap" "drop drop drop drop" "start start end end" "submit submit submit submit";
+    gap: 9px;
+  }
+  .swap-locations { width: 36px; height: 36px; }
+  .swap-locations span { transform: rotate(90deg); }
+  .swap-locations:hover span { transform: rotate(270deg); }
   .section { width: calc(100% - 36px); padding: 64px 0; }
   .section-heading { margin-bottom: 28px; }
   .fleet-grid { gap: 13px; }
@@ -418,10 +441,10 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; }
   .footer-col:first-child { grid-column: 1 / -1; }
   .modal-content { padding: 25px 20px; }
+  .booking-success-toast { right: 14px; bottom: 14px; }
 }
 @media (max-width: 420px) {
-  .booking-search-grid, .form-grid, .booking-form-modal { grid-template-columns: 1fr; }
-  .booking-search-grid .submit-btn { grid-column: auto; }
+  .form-grid:not(.booking-search-grid), .booking-form-modal { grid-template-columns: 1fr; }
   .fleet-grid { grid-template-columns: 1fr; }
   .route-grid { grid-template-columns: 1fr; }
   .vehicle-image { height: 205px; }

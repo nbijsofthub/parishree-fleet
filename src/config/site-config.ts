@@ -32,7 +32,7 @@ const company = {
     provider: "smtp",
     sendFrom: {
       name: "PariShree Tours & Travels",
-      email: "bhuktarebkb@gmail.com"
+      email: "nbijcare.cloud@gmail.com"
     },
     sendToAdmin: [
       "parishreetravels@gmail.com"
@@ -70,6 +70,34 @@ We will contact you soon. If you need to update your request, reply to this emai
 
 Thank you,
 {{companyName}}`
+      },
+      enquiryAdmin: {
+        subject: "New ride enquiry - PariShree Tours & Travels",
+        body: `A new ride enquiry was submitted from the website.
+
+Name: {{name}}
+Email: {{email}}
+Phone: {{phone}}
+Enquiry about: {{enquiryAbout}}
+Pickup: {{pickup}}
+Drop: {{drop}}
+Travel date: {{travelDate}}`
+      },
+      enquiryCustomer: {
+        subject: "We received your ride enquiry",
+        body: `Hello {{name}},
+
+Thank you for contacting {{companyName}} about {{enquiryAbout}}. We have received your enquiry and will review your trip details. Our team will contact you soon to confirm the arrangements.
+
+Pickup: {{pickup}}
+Drop: {{drop}}
+Travel date: {{travelDate}}
+
+This is an acknowledgement only; your ride is not confirmed yet.
+
+Thank you,
+{{companyName}}
+{{replyTo}}`
       }
     }
   }
@@ -175,12 +203,6 @@ export const siteConfig = {
   company,
   fleet,
   booking: {
-    serviceOptions: [
-      { value: "airport", label: "Airport & Railway Transfer" },
-      { value: "city", label: "Within City" },
-      { value: "outstation", label: "Outstation" },
-      { value: "intercity", label: "One-Way Intercity Transfer" }
-    ] satisfies { value: FleetServiceType; label: string }[],
     vehicleCategories: [
       { value: "all", label: "All Categories" },
       { value: "hatchback", label: "Hatchback" },

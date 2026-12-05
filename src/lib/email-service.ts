@@ -13,7 +13,22 @@ export interface QuotationEmailDetails {
   requirements: string;
 }
 
+export interface EnquiryEmailDetails {
+  name: string;
+  email: string;
+  phone: string;
+  pickup: string;
+  drop: string;
+  travelDate: string;
+  enquiryAbout: string;
+}
+
 export class EmailConfigurationError extends Error {}
+
+interface EmailTemplate {
+  subject: string;
+  body: string;
+}
 
 function renderTemplate(template: string, values: Record<string, string>): string {
   return template.replace(/\{\{([a-zA-Z]+)\}\}/g, (placeholder, key: string) =>
@@ -30,7 +45,7 @@ function formatEmailDate(value: string): string {
   }).format(new Date(`${value}T00:00:00.000Z`));
 }
 
-export async function sendQuotationEmails(details: QuotationEmailDetails): Promise<void> {
+function createMailer() {
   const { email: emailConfig } = siteConfig.company;
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
@@ -51,7 +66,7 @@ export async function sendQuotationEmails(details: QuotationEmailDetails): Promi
   }
 
   if (!emailConfig.sendFrom.email || emailConfig.sendToAdmin.length === 0) {
-    throw new EmailConfigurationError("Quotation sender or admin recipients are missing.");
+    throw new EmailConfigurationError("Email sender or admin recipients are missing.");
   }
 
   const transporter = nodemailer.createTransport({
@@ -64,44 +79,119 @@ export async function sendQuotationEmails(details: QuotationEmailDetails): Promi
     socketTimeout: 20_000
   });
 
-  const templateValues = {
-    ...details,
-    pickupDate: formatEmailDate(details.pickupDate),
-    dropDate: formatEmailDate(details.dropDate),
-    requirements: details.requirements || "None provided.",
-    companyName: siteConfig.company.companyName,
-    replyTo: emailConfig.replyTo
+  return {
+    transporter,
+    from: {
+      name: emailConfig.sendFrom.name,
+      address: emailConfig.sendFrom.email
+    },
+    adminRecipients: emailConfig.sendToAdmin
   };
-  const from = {
-    name: emailConfig.sendFrom.name,
-    address: emailConfig.sendFrom.email
-  };
-  const adminTemplate = emailConfig.templates.quotationAdmin;
-  const customerTemplate = emailConfig.templates.quotationCustomer;
-  const deliveries = await Promise.allSettled([
-    transporter.sendMail({
-      from,
-      to: emailConfig.sendToAdmin,
-      replyTo: details.email,
-      subject: adminTemplate.subject,
-      text: renderTemplate(adminTemplate.body, templateValues)
-    }),
-    transporter.sendMail({
-      from,
-      to: details.email,
-      replyTo: emailConfig.replyTo,
-      subject: customerTemplate.subject,
-      text: renderTemplate(customerTemplate.body, templateValues)
-    })
-  ]);
-  const failures = deliveries.filter(
-    (delivery): delivery is PromiseRejectedResult => delivery.status === "rejected"
+}
+
+async function sendEmailPair({
+  customerEmail,
+  customerReplyTo,
+  adminReplyTo,
+  templates,
+  values
+}: {
+  customerEmail: string;
+  customerReplyTo: string;
+  adminReplyTo: string;
+  templates: { admin: EmailTemplate; customer: EmailTemplate };
+  values: Record<string, string>;
+}): Promise<void> {
+  const { transporter, from, adminRecipients } = createMailer();
+  const requestedDeliveries = [
+    {
+      label: "admin notification",
+      promise: transporter.sendMail({
+        from,
+        to: adminRecipients,
+        replyTo: adminReplyTo,
+        subject: templates.admin.subject,
+        text: renderTemplate(templates.admin.body, values)
+      })
+    },
+    {
+      label: "customer confirmation",
+      promise: transporter.sendMail({
+        from,
+        to: customerEmail,
+        replyTo: customerReplyTo,
+        subject: templates.customer.subject,
+        text: renderTemplate(templates.customer.body, values)
+      })
+    }
+  ];
+  const deliveries = await Promise.allSettled(
+    requestedDeliveries.map(({ promise }) => promise)
   );
+  const failures = deliveries.flatMap((delivery, index) => {
+    const label = requestedDeliveries[index].label;
+    if (delivery.status === "rejected") {
+      return [{ label, reason: delivery.reason }];
+    }
+
+    const acceptedCount = delivery.value.accepted?.length ?? 0;
+    const rejectedCount = delivery.value.rejected?.length ?? 0;
+    if (acceptedCount === 0 || rejectedCount > 0) {
+      return [{
+        label,
+        reason: new Error(
+          `SMTP accepted ${acceptedCount} recipient(s) and rejected ${rejectedCount}.`
+        )
+      }];
+    }
+
+    return [];
+  });
 
   if (failures.length > 0) {
     throw new AggregateError(
       failures.map(({ reason }) => reason),
-      `Failed to send ${failures.length} quotation email(s).`
+      `SMTP did not accept the ${failures.map(({ label }) => label).join(" and ")}.`
     );
   }
+}
+
+export async function sendQuotationEmails(details: QuotationEmailDetails): Promise<void> {
+  const emailConfig = siteConfig.company.email;
+  await sendEmailPair({
+    customerEmail: details.email,
+    customerReplyTo: emailConfig.replyTo,
+    adminReplyTo: details.email,
+    templates: {
+      admin: emailConfig.templates.quotationAdmin,
+      customer: emailConfig.templates.quotationCustomer
+    },
+    values: {
+      ...details,
+      pickupDate: formatEmailDate(details.pickupDate),
+      dropDate: formatEmailDate(details.dropDate),
+      requirements: details.requirements || "None provided.",
+      companyName: siteConfig.company.companyName,
+      replyTo: emailConfig.replyTo
+    }
+  });
+}
+
+export async function sendEnquiryEmails(details: EnquiryEmailDetails): Promise<void> {
+  const emailConfig = siteConfig.company.email;
+  await sendEmailPair({
+    customerEmail: details.email,
+    customerReplyTo: emailConfig.replyTo,
+    adminReplyTo: details.email,
+    templates: {
+      admin: emailConfig.templates.enquiryAdmin,
+      customer: emailConfig.templates.enquiryCustomer
+    },
+    values: {
+      ...details,
+      travelDate: formatEmailDate(details.travelDate),
+      companyName: siteConfig.company.companyName,
+      replyTo: emailConfig.replyTo
+    }
+  });
 }
