@@ -44,9 +44,10 @@ Templates support `{{name}}`, `{{email}}`, `{{phone}}`, `{{pickup}}`, `{{drop}}`
 
 The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds the Next.js standalone output and deploys it to a Linux Azure App Service on pushes to `main` or when manually triggered.
 
-1. Create a Linux Web App using Node.js 22. Set its startup command to `node server.js`.
-2. In GitHub repository **Settings → Secrets and variables → Actions**, add the `AZURE_WEBAPP_NAME` variable and the `AZURE_WEBAPP_PUBLISH_PROFILE` secret from the Web App's publish profile.
-3. In Azure App Service **Settings → Environment variables**, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS`. Keep the SMTP password in Azure settings or reference it from Azure Key Vault; don't put it in the repository or GitHub workflow.
-4. Configure the sender, admin recipients, and email templates in `src/config/site-config.ts`. The SMTP account must be allowed to send as the configured sender address.
+1. Create a Linux Web App using Node.js 26 LTS. Set its startup command to `node server.js`.
+2. Before downloading the publish profile for a Linux Web App, set the `WEBSITE_WEBDEPLOY_USE_SCM` app setting to `true` and enable **SCM Basic Auth Publishing Credentials** under the Web App's **Configuration → General settings**. Then download the profile from the Web App's **Overview** page.
+3. In GitHub repository **Settings → Secrets and variables → Actions**, add the `AZURE_WEBAPP_NAME` variable and the `AZURE_WEBAPP_PUBLISH_PROFILE` secret containing the full publish-profile file contents. The current workflow uses this long-lived credential; consider switching to OpenID Connect for stronger deployment security.
+4. In Azure App Service **Settings → Environment variables**, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS`. Keep the SMTP password in Azure settings or reference it from Azure Key Vault; don't put it in the repository or GitHub workflow.
+5. Configure the sender, admin recipients, and email templates in `src/config/site-config.ts`. The SMTP account must be allowed to send as the configured sender address.
 
 SMTP settings are read at runtime, so adding them in Azure doesn't require exposing them to the GitHub build. Restart the Web App after changing its application settings.
