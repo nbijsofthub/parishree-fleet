@@ -386,9 +386,10 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
       </div>
       {bookingSuccess && (
         <div className="booking-success-toast" role="status">
+          <span className="booking-success-icon" aria-hidden="true">✓</span>
           <p>
             <strong>Thank you!</strong>
-            We’ve received your enquiry. Our team will contact you soon.
+            <span>We’ve received your enquiry. Our team will contact you soon.</span>
           </p>
           <button
             type="button"

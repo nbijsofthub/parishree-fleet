@@ -353,11 +353,13 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .quotation-success p { margin-bottom: 22px; color: var(--muted); }
 .booking-form-modal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .booking-form-modal button[type="submit"] { grid-column: 1 / -1; }
-.booking-success-toast { position: fixed; z-index: 60; right: 24px; bottom: 24px; display: flex; width: min(440px, calc(100% - 32px)); align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 6px; background: var(--paper); box-shadow: var(--shadow); color: var(--ink); }
-.booking-success-toast p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.booking-success-toast strong { display: block; margin-bottom: 3px; color: var(--green-deep); font-family: Georgia, serif; font-size: 17px; font-weight: 500; }
-.booking-success-toast button { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
-.booking-success-toast button:hover { background: var(--green-soft); color: var(--green); }
+.booking-success-toast { position: fixed; z-index: 60; right: 24px; bottom: 24px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 34px; align-items: center; gap: 14px; width: min(460px, calc(100% - 32px)); padding: 18px 20px; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid #e6bd70; border-radius: 14px; background: linear-gradient(135deg, #10392e, #164c3b); box-shadow: 0 18px 48px rgba(16,57,46,.3); color: #fff; }
+.booking-success-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(230,189,112,.48); border-radius: 50%; background: rgba(230,189,112,.14); color: #f3cf86; font-size: 23px; font-weight: 700; }
+.booking-success-toast p { margin: 0; color: #e3efe8; font-size: 14px; line-height: 1.55; }
+.booking-success-toast strong { display: block; margin-bottom: 4px; color: #fff; font-family: Georgia, serif; font-size: 19px; font-weight: 600; }
+.booking-success-toast button { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.26); border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 21px; cursor: pointer; }
+.booking-success-toast button:hover { background: rgba(255,255,255,.2); }
+.booking-success-toast button:focus-visible { outline: 2px solid #f3cf86; outline-offset: 3px; }
 
 @media (max-width: 920px) {
   .navbar { gap: 14px; }

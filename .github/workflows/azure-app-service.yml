@@ -44,3 +44,50 @@ jobs:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: deploy
+
+      - name: Restart Azure App Service
+        env:
+          AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          import urllib.parse
+          import urllib.request
+          import xml.etree.ElementTree as ET
+
+          root = ET.fromstring(os.environ["AZURE_WEBAPP_PUBLISH_PROFILE"])
+          profiles = [
+              profile
+              for profile in root.findall("publishProfile")
+              if profile.get("publishMethod") in {"ZipDeploy", "MSDeploy"}
+              and profile.get("publishUrl")
+              and profile.get("userName")
+              and profile.get("userPWD")
+          ]
+          profile = next(
+              (item for item in profiles if item.get("publishMethod") == "ZipDeploy"),
+              None,
+          )
+          if profile is None:
+              profile = next(iter(profiles), None)
+          if profile is None:
+              raise RuntimeError("No compatible App Service publish profile was found.")
+
+          publish_url = profile.attrib["publishUrl"]
+          if "://" not in publish_url:
+              publish_url = f"https://{publish_url}"
+          hostname = urllib.parse.urlsplit(publish_url).hostname
+          if not hostname or ".scm." not in hostname:
+              raise RuntimeError("The publish profile does not contain a valid SCM hostname.")
+
+          credentials = f'{profile.attrib["userName"]}:{profile.attrib["userPWD"]}'
+          authorization = base64.b64encode(credentials.encode()).decode()
+          request = urllib.request.Request(
+              f"https://{hostname}/api/app/restart",
+              method="POST",
+              headers={"Authorization": f"Basic {authorization}"},
+          )
+          with urllib.request.urlopen(request, timeout=60) as response:
+              print(f"App Service restart accepted (HTTP {response.status}).")
+          PY
