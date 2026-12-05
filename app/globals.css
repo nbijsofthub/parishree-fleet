@@ -275,7 +275,7 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .about-card { max-width: 960px; margin: -34px auto 0; padding: 38px; position: relative; z-index: 1; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: var(--shadow); }
 .about-intro { max-width: 720px; margin: 0 auto 30px; color: var(--muted); font-size: 16px; text-align: center; }
 .badge { display: inline-block; margin-bottom: 12px; padding: 6px 11px; border-radius: 99px; background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.about-card h1 { margin-bottom: 18px; color: var(--green-deep); font-size: clamp(36px, 4vw, 48px); text-align: center; }
+.about-card h2 { margin-bottom: 18px; color: var(--green-deep); font-size: clamp(36px, 4vw, 48px); text-align: center; }
 .highlights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 30px 0; }
 .highlight-box { padding: 22px 12px; border: 1px solid var(--line); border-radius: 5px; background: #f7f8f4; text-align: center; }
 .highlight-box h2 { margin-bottom: 5px; color: var(--green); font-family: Georgia, serif; font-size: 30px; font-weight: 500; }
@@ -461,4 +461,42 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
   .hero-car { left: calc(50% - 110px); animation: none; }
   .hero-beam-high { animation: none; opacity: .12; }
+}
+
+/* Breadcrumb styles */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.breadcrumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+.breadcrumb-item a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+}
+.breadcrumb-item a:hover {
+  text-decoration: underline;
+}
+.breadcrumb-item span[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.breadcrumb-separator {
+  color: var(--line);
 }

@@ -52,3 +52,11 @@ The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds 
 5. Configure the sender, admin recipients, and email templates in `src/config/site-config.ts`. The SMTP account must be allowed to send as the configured sender address.
 
 SMTP settings are read at runtime, so adding them in Azure doesn't require exposing them to the GitHub build. Restart the Web App after changing its application settings.
+
+## Search engine optimization
+
+- The site generates `robots.txt`, `sitemap.xml`, and `llms.txt` from the current site configuration. The sitemap contains only public pages; the sign-in page is marked `noindex`.
+- The website includes page-specific titles and descriptions, canonical URLs, Open Graph/Twitter previews, breadcrumbs, and JSON-LD for the business and public pages.
+- The default canonical origin is the production Azure hostname. For stronger long-term branding, map a domain you own to the App Service, enable HTTPS, then add a GitHub Actions repository variable named `NEXT_PUBLIC_SITE_URL` with the full origin (for example, `https://www.example.com`). The workflow uses it when building the deployment.
+- To connect Google Search Console, create a URL-prefix property for the canonical origin and choose HTML-tag verification. Add the token from the tag's `content` value as the GitHub Actions repository variable `GOOGLE_SITE_VERIFICATION`, then deploy. Once Google verifies the property, submit `https://<canonical-host>/sitemap.xml` in Search Console.
+- `llms.txt` is an emerging format for providing site facts and links to AI crawlers; it is not a Google ranking signal. SEO changes improve crawlability and presentation but cannot guarantee a particular search ranking.

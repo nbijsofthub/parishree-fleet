@@ -1,0 +1,31 @@
+{
+  "name": "PariShree Tours & Travels",
+  "short_name": "PariShree Travels",
+  "description": "Comfortable chauffeur-driven car rentals in Pune for airport transfers, city rides, and outstation journeys.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b3c5d",
+  "orientation": "portrait",
+  "scope": "/",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["travel", "transportation", "automotive"],
+  "shortcuts": [
+    {
+      "name": "Book a Ride",
+      "url": "/quotation",
+      "description": "Request a quotation for car rental"
+    },
+    {
+      "name": "Services",
+      "url": "/services",
+      "description": "View our car rental services"
+    },
+    {
+      "name": "Contact",
+      "url": "/contact",
+      "description": "Contact us for inquiries"
+    }
+  ]
+}

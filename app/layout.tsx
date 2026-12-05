@@ -1,28 +1,25 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/app/components/site-footer";
 import { SiteHeader } from "@/app/components/site-header";
+import SchemaMarkup from "@/app/components/schema-markup";
+import { SITE_NAME, SITE_URL } from "@/src/lib/seo";
 import { getCompanyConfig } from "@/src/lib/data-source";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-      "https://parishree-anc9dqdff0haecev.centralindia-01.azurewebsites.net"
-  ),
-  title: {
-    default: "PariShree Tours & Travels",
-    template: "%s | PariShree Tours & Travels"
-  },
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
   description:
     "Comfortable chauffeur-driven car rentals in Pune for airport transfers, city rides, and outstation journeys.",
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "/",
-    siteName: "PariShree Tours & Travels",
-    title: "PariShree Tours & Travels | Car Rentals in Pune",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} | Car Rentals in Pune`,
     description:
       "Explore comfortable car rentals, airport transfers, city rides, and outstation journeys with trusted drivers.",
     images: [
@@ -30,17 +27,31 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "PariShree Tours & Travels - chauffeur-driven car rentals in Pune"
+        alt: `${SITE_NAME} - chauffeur-driven car rentals in Pune`
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "PariShree Tours & Travels | Car Rentals in Pune",
+    title: `${SITE_NAME} | Car Rentals in Pune`,
     description:
       "Comfortable chauffeur-driven car rentals in Pune for airport transfers, city rides, and outstation journeys.",
     images: ["/opengraph-image"]
-  }
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1
+    }
+  },
+  ...(googleSiteVerification
+    ? { verification: { google: googleSiteVerification } }
+    : {})
 };
 
 export default async function RootLayout({
@@ -51,7 +62,20 @@ export default async function RootLayout({
   const company = await getCompanyConfig();
 
   return (
-    <html lang="en">
+    <html lang="en-IN" data-scroll-behavior="smooth">
+      <head>
+        <SchemaMarkup
+          includeOrganization
+          includeLocalBusiness
+          includeWebsite
+        />
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#0b3c5d" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
+        <meta name="msapplication-TileColor" content="#0b3c5d" />
+      </head>
       <body>
         <SiteHeader companyName={company.companyName} />
         <main>{children}</main>

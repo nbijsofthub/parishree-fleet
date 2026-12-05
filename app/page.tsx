@@ -1,35 +1,19 @@
 import type { Metadata } from "next";
 import { HomeExperience } from "@/app/components/home-experience";
+import SchemaMarkup from "@/app/components/schema-markup";
 import { getFleet } from "@/src/lib/data-source";
+import { buildPageSEO, SITE_NAME } from "@/src/lib/seo";
 
-export const metadata: Metadata = {
-  title: "PariShree Tours & Travels | Car Rentals in Pune",
-  description:
-    "Plan a comfortable journey with trusted drivers. Explore airport transfers, city rides, and outstation car rentals from PariShree Tours & Travels.",
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: "/",
-    siteName: "PariShree Tours & Travels",
-    title: "PariShree Tours & Travels | Car Rentals in Pune",
-    description:
-      "Plan a comfortable journey with trusted drivers. Explore airport transfers, city rides, and outstation car rentals.",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "PariShree Tours & Travels - chauffeur-driven car rentals in Pune"
-      }
-    ]
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "PariShree Tours & Travels | Car Rentals in Pune",
-    description:
-      "Plan a comfortable journey with trusted drivers. Explore airport transfers, city rides, and outstation car rentals."
-  }
-};
+const homeTitle = `Car Rentals in Pune | ${SITE_NAME}`;
+const homeDescription =
+  `Book chauffeur-driven car rentals in Pune with ${SITE_NAME}. Choose airport transfers, city rides, outstation trips, and hourly rentals.`;
+
+export const metadata: Metadata = buildPageSEO({
+  path: "/",
+  type: "home",
+  title: homeTitle,
+  description: homeDescription
+});
 
 export default async function HomePage() {
   const fleetByType = {
@@ -39,5 +23,15 @@ export default async function HomePage() {
     intercity: await getFleet("intercity")
   };
 
-  return <HomeExperience fleetByType={fleetByType} />;
+  return (
+    <>
+      <SchemaMarkup
+        includeWebPage
+        pagePath="/"
+        pageTitle={homeTitle}
+        pageDescription={homeDescription}
+      />
+      <HomeExperience fleetByType={fleetByType} />
+    </>
+  );
 }

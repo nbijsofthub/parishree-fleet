@@ -29,6 +29,9 @@ jobs:
         run: npm run typecheck
 
       - name: Build standalone app
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: npm run build
 
       - name: Prepare deployment package
