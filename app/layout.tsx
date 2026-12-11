@@ -69,11 +69,11 @@ export default async function RootLayout({
           includeWebsite
         />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0b3c5d" />
+        <meta name="theme-color" content="#164c3b" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
-        <meta name="msapplication-TileColor" content="#0b3c5d" />
+        <meta name="msapplication-TileColor" content="#164c3b" />
       </head>
       <body>
         <SiteHeader companyName={company.companyName} />

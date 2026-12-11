@@ -60,17 +60,10 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   line-height: 1.1;
   text-decoration: none;
 }
-.logo::before {
-  display: grid;
+.logo img {
   width: 40px;
   height: 40px;
-  place-items: center;
-  border: 1px solid rgba(22, 76, 59, .25);
-  border-radius: 50%;
-  color: var(--gold);
-  content: "P";
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 23px;
+  flex: 0 0 auto;
 }
 .nav-links {
   display: flex;
@@ -379,7 +372,7 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 @media (max-width: 700px) {
   .navbar { min-height: 70px; padding: 0 20px; }
   .logo { max-width: calc(100% - 130px); font-size: 15px; }
-  .logo::before { width: 36px; height: 36px; font-size: 20px; }
+  .logo img { width: 36px; height: 36px; }
   .nav-menu-toggle { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; }
   .navbar > .btn-secondary { display: none; }
   .nav-links { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; gap: 2px; padding: 12px 20px 17px; border-bottom: 1px solid var(--line); background: var(--paper); box-shadow: 0 12px 22px rgba(20,42,33,.08); }

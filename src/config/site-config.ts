@@ -13,7 +13,7 @@ const company = {
   companyAddress: "Bhekrai Nagar, Hadapsar, Pune, Maharashtra 411028",
   companyMobileNo: "+91 77981 55013",
   companyEmail: "parishreetravels@gmail.com",
-  companyLogoUrl: "",
+  companyLogoUrl: "/assets/images/parishree-logo.svg",
   supportContact: "+91 78877 43476",
   defaultCurrency: "INR",
   salesOffice: {

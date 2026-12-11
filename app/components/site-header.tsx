@@ -18,7 +18,10 @@ export function SiteHeader({ companyName }: { companyName: string }) {
 
   return (
     <nav className={`navbar${menuOpen ? " menu-open" : ""}`} aria-label="Main navigation">
-      <Link href="/" className="logo">{companyName}</Link>
+      <Link href="/" className="logo">
+        <img src="/assets/images/parishree-logo.svg" alt="" width={40} height={40} />
+        <span>{companyName}</span>
+      </Link>
       <button
         className="nav-menu-toggle"
         type="button"
