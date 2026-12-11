@@ -6,7 +6,6 @@ import { SITE_NAME, SITE_URL } from "@/src/lib/seo";
 import { getCompanyConfig } from "@/src/lib/data-source";
 import "./globals.css";
 
-export const dynamic = "force-dynamic";
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {

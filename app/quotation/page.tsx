@@ -3,6 +3,7 @@ import { QuotationForm } from "@/app/components/quotation-form";
 import { buildPageSEO } from "@/src/lib/seo";
 import SchemaMarkup from "@/app/components/schema-markup";
 import Breadcrumbs from "@/app/components/breadcrumbs";
+import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
 export const metadata: Metadata = buildPageSEO({
   path: "/quotation",
@@ -10,6 +11,8 @@ export const metadata: Metadata = buildPageSEO({
 });
 
 export default function QuotationPage() {
+  const initialTomorrow = getTomorrowInIndia();
+
   return (
     <>
       <SchemaMarkup
@@ -23,7 +26,7 @@ export default function QuotationPage() {
           { name: "Quotation", url: "/quotation" }
         ]}
       />
-      <QuotationForm />
+      <QuotationForm initialTomorrow={initialTomorrow} />
     </>
   );
 }

@@ -7,7 +7,10 @@ export async function GET(request: Request) {
   const vehicleType = searchParams.get("vehicleType") ?? "all";
 
   if (!isFleetServiceType(type)) {
-    return Response.json({ error: "Unsupported fleet service type." }, { status: 400 });
+    return Response.json(
+      { error: "Unsupported fleet service type." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   try {
@@ -18,9 +21,16 @@ export async function GET(request: Request) {
         : fleet.filter((vehicle) =>
             vehicle.segment.toLowerCase().includes(vehicleType.toLowerCase())
           );
-    return Response.json(filteredFleet);
+    return Response.json(filteredFleet, {
+      headers: {
+        "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+      }
+    });
   } catch (error) {
     console.error("Failed to load fleet data.", error);
-    return Response.json({ error: "Fleet data could not be loaded." }, { status: 500 });
+    return Response.json(
+      { error: "Fleet data could not be loaded." },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
   }
 }

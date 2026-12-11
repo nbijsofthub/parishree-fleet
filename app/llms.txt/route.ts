@@ -1,7 +1,7 @@
 import { siteConfig } from "@/src/config/site-config";
 import { SITE_NAME, SITE_URL, buildUrl } from "@/src/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export function GET() {
   const { company } = siteConfig;

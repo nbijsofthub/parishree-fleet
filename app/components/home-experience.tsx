@@ -7,8 +7,14 @@ import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
 
-export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
-  const tomorrow = getTomorrowInIndia();
+export function HomeExperience({
+  fleetByType,
+  initialTomorrow
+}: {
+  fleetByType: FleetByType;
+  initialTomorrow: string;
+}) {
+  const [tomorrow, setTomorrow] = useState(initialTomorrow);
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [bookingNotice, setBookingNotice] = useState("");
   const [searchNotice, setSearchNotice] = useState("");
@@ -17,15 +23,23 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [pickupLocation, setPickupLocation] = useState("Pune, Maharashtra");
   const [dropLocation, setDropLocation] = useState("Mumbai, Maharashtra");
-  const [startDate, setStartDate] = useState(tomorrow);
-  const [endDate, setEndDate] = useState(tomorrow);
-  const [bookingDate, setBookingDate] = useState(tomorrow);
+  const [startDate, setStartDate] = useState(initialTomorrow);
+  const [endDate, setEndDate] = useState(initialTomorrow);
+  const [bookingDate, setBookingDate] = useState(initialTomorrow);
 
   const vehicles = Array.from(
     new Map(
       Object.values(fleetByType).flat().map((vehicle) => [vehicle.model, vehicle] as const)
     ).values()
   );
+
+  useEffect(() => {
+    const currentTomorrow = getTomorrowInIndia();
+    setTomorrow(currentTomorrow);
+    setStartDate(currentTomorrow);
+    setEndDate(currentTomorrow);
+    setBookingDate(currentTomorrow);
+  }, []);
 
   useEffect(() => {
     if (!bookingOpen) return;
@@ -284,7 +298,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
             {vehicles.map((vehicle) => (
               <article className="car-card" key={vehicle.id}>
                 <div className="vehicle-image">
-                  <img src={vehicle.image || vehicle.image_path || ""} alt={vehicle.model} loading="lazy" />
+                  <img src={vehicle.image || vehicle.image_path || ""} alt={vehicle.model} width={600} height={400} loading="lazy" decoding="async" />
                   <span className="vehicle-label">{vehicle.segment}</span>
                 </div>
                 <div className="car-details">
@@ -314,7 +328,7 @@ export function HomeExperience({ fleetByType }: { fleetByType: FleetByType }) {
             {siteConfig.popularRoutes.map((route) => (
               <article className="car-card route-card" key={route.name}>
                 <div className="vehicle-image">
-                  <img src={route.image} alt={`Car journey route: ${route.name}`} loading="lazy" />
+                  <img src={route.image} alt={`Car journey route: ${route.name}`} width={600} height={400} loading="lazy" decoding="async" />
                   <span className="vehicle-label">Popular route</span>
                 </div>
                 <div className="car-details">

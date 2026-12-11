@@ -94,3 +94,22 @@ jobs:
           with urllib.request.urlopen(request, timeout=60) as response:
               print(f"App Service restart accepted (HTTP {response.status}).")
           PY
+
+      - name: Warm up Azure App Service
+        env:
+          AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            SITE_HOST=$(printf '%s' "$AZURE_WEBAPP_PUBLISH_PROFILE" | grep -o 'publishUrl="https://[^"]*\.scm\.[^"]*"' | head -1 | sed -E 's/publishUrl="https:\/\///; s/\.scm\././; s/"$//; s/\/.*//')
+            SITE_URL="https://${SITE_HOST}"
+          fi
+          echo "Warming up $SITE_URL"
+          for attempt in $(seq 1 36); do
+            if curl -fsS --max-time 60 -o /dev/null "$SITE_URL/"; then
+              echo "Warm-up succeeded on attempt $attempt."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Warm-up did not receive HTTP 200 within 3 minutes; the first visitor may hit a cold start."

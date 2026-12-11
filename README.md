@@ -51,6 +51,18 @@ The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds 
 4. In Azure App Service **Settings → Environment variables**, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS`. Keep the SMTP password in Azure settings or reference it from Azure Key Vault; don't put it in the repository or GitHub workflow.
 5. Configure the sender, admin recipients, and email templates in `src/config/site-config.ts`. The SMTP account must be allowed to send as the configured sender address.
 
+### Slow first load (cold start)
+
+Pages are prerendered at build time because all page content comes from `src/config/site-config.ts`; content changes take effect after a new deployment, so the static output does not need runtime ISR cache writes. Multi-second first loads typically indicate the App Service worker had been unloaded and had to cold-start Node.js — this cannot be fixed in code alone, the Azure settings below must be checked:
+
+1. **Upgrade off the Free/Shared tier if needed.** On F1 (Free) and D1 (Shared) App Services the app is unloaded after ~20 minutes of inactivity and **Always On cannot be enabled**. Change the App Service plan scale-up to **B1 (Basic) or higher**.
+2. **Turn Always On on:** Web App → Configuration → General settings → **Always On = On**, so a worker stays loaded and ready.
+3. **Run from the deployment package:** add the app setting `WEBSITE_RUN_FROM_PACKAGE = 1`. Azure then runs `server.js` directly from the deployed package instead of extracting it into `wwwroot` on every restart, which removes most of the cold-start disk work. (The filesystem becomes read-only; the site content is rebuilt on each deploy, so ISR cache writes are not required.)
+4. **Startup command** must be `node server.js` (Configuration → General settings), not `npm start`.
+5. The deploy workflow restarts the app and then warms it up (`Warm up Azure App Service` step) so the cold start after a deployment is paid by the pipeline, not by the first visitor. It does not keep an idle app loaded between deploys — that is what Always On (step 2) is for.
+
+Verify in Azure Portal → Web App → **Diagnose and solve problems → Availability → Cold Start** / App Service plan metrics (CPU quota throttling on F1/B1 also shows here).
+
 SMTP settings are read at runtime, so adding them in Azure doesn't require exposing them to the GitHub build. Restart the Web App after changing its application settings.
 
 ## Search engine optimization

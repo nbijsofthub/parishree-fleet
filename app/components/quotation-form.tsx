@@ -4,14 +4,21 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
-export function QuotationForm() {
+export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) {
   const router = useRouter();
-  const tomorrow = getTomorrowInIndia();
+  const [tomorrow, setTomorrow] = useState(initialTomorrow);
   const [notice, setNotice] = useState("");
-  const [pickupDate, setPickupDate] = useState(tomorrow);
-  const [dropDate, setDropDate] = useState(tomorrow);
+  const [pickupDate, setPickupDate] = useState(initialTomorrow);
+  const [dropDate, setDropDate] = useState(initialTomorrow);
   const [isSending, setIsSending] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
+
+  useEffect(() => {
+    const currentTomorrow = getTomorrowInIndia();
+    setTomorrow(currentTomorrow);
+    setPickupDate(currentTomorrow);
+    setDropDate(currentTomorrow);
+  }, []);
 
   const dismissSuccess = useCallback(() => {
     setSuccessOpen(false);

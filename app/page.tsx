@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HomeExperience } from "@/app/components/home-experience";
 import SchemaMarkup from "@/app/components/schema-markup";
 import { getFleet } from "@/src/lib/data-source";
+import { getTomorrowInIndia } from "@/src/lib/date-utils";
 import { buildPageSEO, SITE_NAME } from "@/src/lib/seo";
 
 const homeTitle = `Car Rentals in Pune | ${SITE_NAME}`;
@@ -31,7 +32,10 @@ export default async function HomePage() {
         pageTitle={homeTitle}
         pageDescription={homeDescription}
       />
-      <HomeExperience fleetByType={fleetByType} />
+      <HomeExperience
+        fleetByType={fleetByType}
+        initialTomorrow={getTomorrowInIndia()}
+      />
     </>
   );
 }
