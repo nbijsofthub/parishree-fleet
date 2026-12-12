@@ -20,6 +20,7 @@ export interface EnquiryEmailDetails {
   pickup: string;
   drop: string;
   travelDate: string;
+  returnDate: string;
   enquiryAbout: string;
 }
 
@@ -190,6 +191,7 @@ export async function sendEnquiryEmails(details: EnquiryEmailDetails): Promise<v
     values: {
       ...details,
       travelDate: formatEmailDate(details.travelDate),
+      returnDate: details.returnDate ? formatEmailDate(details.returnDate) : "Not applicable",
       companyName: siteConfig.company.companyName,
       replyTo: emailConfig.replyTo
     }

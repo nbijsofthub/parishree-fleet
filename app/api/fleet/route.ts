@@ -18,9 +18,13 @@ export async function GET(request: Request) {
     const filteredFleet =
       vehicleType === "all"
         ? fleet
-        : fleet.filter((vehicle) =>
-            vehicle.segment.toLowerCase().includes(vehicleType.toLowerCase())
-          );
+        : fleet.filter((vehicle) => {
+            const filter = vehicleType.toLowerCase();
+            return (
+              vehicle.segment.toLowerCase().includes(filter) ||
+              vehicle.powertrain.toLowerCase().includes(filter)
+            );
+          });
     return Response.json(filteredFleet, {
       headers: {
         "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"

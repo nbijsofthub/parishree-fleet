@@ -3,9 +3,14 @@ export interface FleetVehicle {
   model: string;
   segment: string;
   capacity: string;
-  rate_per_day: number;
+  powertrain: string;
   image?: string;
+  imageAlt?: string;
   image_path?: string;
+  imageCredit?: string;
+  imageCreditUrl?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
 }
 
 const company = {
@@ -81,7 +86,8 @@ Phone: {{phone}}
 Enquiry about: {{enquiryAbout}}
 Pickup: {{pickup}}
 Drop: {{drop}}
-Travel date: {{travelDate}}`
+Travel date: {{travelDate}}
+Return date: {{returnDate}}`
       },
       enquiryCustomer: {
         subject: "We received your ride enquiry",
@@ -92,6 +98,7 @@ Thank you for contacting {{companyName}} about {{enquiryAbout}}. We have receive
 Pickup: {{pickup}}
 Drop: {{drop}}
 Travel date: {{travelDate}}
+Return date: {{returnDate}}
 
 This is an acknowledgement only; your ride is not confirmed yet.
 
@@ -105,74 +112,134 @@ Thank you,
 
 const vehicleCatalog = [
   {
-    model: "Maruti Swift",
+    model: "Maruti Suzuki WagonR",
     segment: "Hatchback",
-    capacity: "5 Passengers",
-    rate_per_day: 1800,
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=600&q=80"
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/wagonr.jpg?v=2",
+    imageAlt: "Maruti Suzuki WagonR",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/maruti/wagon-r",
   },
   {
-    model: "Hyundai i20",
+    model: "Maruti Suzuki Celerio",
     segment: "Hatchback",
-    capacity: "5 Passengers",
-    rate_per_day: 1900,
-    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80"
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/celerio.jpg?v=2",
+    imageAlt: "Maruti Suzuki Celerio",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/maruti/celerio",
   },
   {
-    model: "Honda City",
+    model: "Maruti Suzuki Tour H3",
+    segment: "Hatchback",
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/wagonr.jpg?v=2",
+    imageAlt: "Maruti Suzuki Tour H3",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/maruti/wagon-r",
+  },
+  {
+    model: "Tata Tiago iCNG",
+    segment: "Hatchback",
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/tiago.jpg?v=2",
+    imageAlt: "Tata Tiago iCNG",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/tata/tiago",
+  },
+  {
+    model: "Maruti Suzuki Dzire Tour S",
     segment: "Sedan",
-    capacity: "5 Passengers",
-    rate_per_day: 2200,
-    image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=600&q=80"
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/dzire.jpg?v=2",
+    imageAlt: "Maruti Suzuki Dzire Tour S",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/maruti/swift-dzire",
   },
   {
-    model: "Toyota Innova",
+    model: "Hyundai Aura",
+    segment: "Sedan",
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/aura.jpg?v=2",
+    imageAlt: "Hyundai Aura",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/hyundai/aura",
+  },
+  {
+    model: "Tata Tigor",
+    segment: "Sedan",
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/tigor.jpg?v=2",
+    imageAlt: "Tata Tigor",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/tata/tigor",
+  },
+  {
+    model: "Maruti Suzuki Ertiga Tour M",
+    segment: "MPV",
+    capacity: "7 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/ertiga.jpg?v=2",
+    imageAlt: "Maruti Suzuki Ertiga Tour M",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/maruti/ertiga",
+  },
+  {
+    model: "Toyota Innova Crysta",
+    segment: "MPV",
+    capacity: "7 seats",
+    powertrain: "Diesel",
+    image: "/assets/images/fleet/innova-crysta.jpg?v=2",
+    imageAlt: "Toyota Innova Crysta",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/toyota/innova-crysta",
+  },
+  {
+    model: "Toyota Innova Hycross",
+    segment: "MPV",
+    capacity: "7 seats",
+    powertrain: "Petrol / Hybrid",
+    image: "/assets/images/fleet/innova-hycross.jpg?v=2",
+    imageAlt: "Toyota Innova Hycross",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/toyota/innova-hycross",
+  },
+  {
+    model: "Kia Carens",
+    segment: "MPV",
+    capacity: "7 seats",
+    powertrain: "Petrol / Diesel",
+    image: "/assets/images/fleet/kia-carens.jpg?v=2",
+    imageAlt: "Kia Carens",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/kia/carens",
+  },
+  {
+    model: "Tata Tiago EV",
+    segment: "Hatchback",
+    capacity: "5 seats",
+    powertrain: "Electric",
+    image: "/assets/images/fleet/tiago-ev.jpg?v=2",
+    imageAlt: "Tata Tiago EV",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/tata/tiago-ev",
+  },
+  {
+    model: "VinFast VF 6",
     segment: "SUV",
-    capacity: "7 Passengers",
-    rate_per_day: 3800,
-    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    model: "Mahindra XUV",
-    segment: "SUV",
-    capacity: "7 Passengers",
-    rate_per_day: 4000,
-    image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    model: "Tata Nexon",
-    segment: "SUV",
-    capacity: "5 Passengers",
-    rate_per_day: 2500,
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    model: "Kia Seltos",
-    segment: "SUV",
-    capacity: "5 Passengers",
-    rate_per_day: 2700,
-    image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    model: "BMW 3 Series",
-    segment: "Luxury",
-    capacity: "5 Passengers",
-    rate_per_day: 8500,
-    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    model: "Mercedes C-Class",
-    segment: "Luxury",
-    capacity: "5 Passengers",
-    rate_per_day: 9000,
-    image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    model: "Audi A4",
-    segment: "Luxury",
-    capacity: "5 Passengers",
-    rate_per_day: 8800,
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=600&q=80"
+    capacity: "5 seats",
+    powertrain: "Electric",
+    image: "/assets/images/fleet/vinfast-vf6.jpg?v=2",
+    imageAlt: "VinFast VF 6",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/vinfast/vf-6",
   }
 ] satisfies Omit<FleetVehicle, "id">[];
 
@@ -207,34 +274,35 @@ export const siteConfig = {
       { value: "all", label: "All Categories" },
       { value: "hatchback", label: "Hatchback" },
       { value: "sedan", label: "Sedan" },
+      { value: "mpv", label: "MPV" },
       { value: "suv", label: "SUV" },
-      { value: "luxury", label: "Luxury" }
+      { value: "electric", label: "Electric" }
     ]
   },
   popularRoutes: [
     {
       name: "Pune to Mumbai",
       duration: "~3.5 hrs",
-      price: "₹1,499",
-      image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=600&q=80"
+      priceLabel: "Affordable fares",
+      image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=85"
     },
     {
       name: "Pune to Nashik",
       duration: "~4 hrs",
-      price: "₹1,299",
-      image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=600&q=80"
+      priceLabel: "Affordable fares",
+      image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=85"
     },
     {
       name: "Pune to Shirdi",
       duration: "~4.5 hrs",
-      price: "₹1,699",
-      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80"
+      priceLabel: "Affordable fares",
+      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85"
     },
     {
       name: "Pune to Hyderabad",
       duration: "~8 hrs",
-      price: "₹3,999",
-      image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=600&q=80"
+      priceLabel: "Affordable fares",
+      image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=85"
     }
   ]
 };

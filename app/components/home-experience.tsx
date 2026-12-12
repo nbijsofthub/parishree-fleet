@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig, type FleetVehicle } from "@/src/config/site-config";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
+type FleetCategory = "all" | "hatchback" | "sedan" | "mpv-suv" | "electric";
+
+const fleetFilters: { value: FleetCategory; label: string }[] = [
+  { value: "all", label: "All vehicles" },
+  { value: "hatchback", label: "Hatchbacks" },
+  { value: "sedan", label: "Sedans" },
+  { value: "mpv-suv", label: "MPVs & SUVs" },
+  { value: "electric", label: "Electric" }
+];
 
 export function HomeExperience({
   fleetByType,
@@ -15,9 +24,11 @@ export function HomeExperience({
   initialTomorrow: string;
 }) {
   const [tomorrow, setTomorrow] = useState(initialTomorrow);
+  const [serviceMode, setServiceMode] = useState<"pick-drop" | "self-drive">("pick-drop");
+  const [tripType, setTripType] = useState<"one-way" | "round-trip">("round-trip");
+  const [fleetCategory, setFleetCategory] = useState<FleetCategory>("all");
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [bookingNotice, setBookingNotice] = useState("");
-  const [searchNotice, setSearchNotice] = useState("");
   const [bookingOpen, setBookingOpen] = useState(false);
   const [isBookingSending, setIsBookingSending] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
@@ -26,12 +37,32 @@ export function HomeExperience({
   const [startDate, setStartDate] = useState(initialTomorrow);
   const [endDate, setEndDate] = useState(initialTomorrow);
   const [bookingDate, setBookingDate] = useState(initialTomorrow);
+  const [bookingReturnDate, setBookingReturnDate] = useState(initialTomorrow);
+  const bookingModalRef = useRef<HTMLDivElement>(null);
+  const bookingTriggerRef = useRef<HTMLElement | null>(null);
 
   const vehicles = Array.from(
     new Map(
       Object.values(fleetByType).flat().map((vehicle) => [vehicle.model, vehicle] as const)
     ).values()
   );
+  const visibleVehicles = vehicles.filter((vehicle) => {
+    const segment = vehicle.segment.toLowerCase();
+    const isElectric = vehicle.powertrain.toLowerCase() === "electric";
+
+    switch (fleetCategory) {
+      case "hatchback":
+        return segment.includes("hatchback") && !isElectric;
+      case "sedan":
+        return segment.includes("sedan");
+      case "mpv-suv":
+        return (segment.includes("mpv") || segment.includes("suv")) && !isElectric;
+      case "electric":
+        return isElectric;
+      default:
+        return true;
+    }
+  });
 
   useEffect(() => {
     const currentTomorrow = getTomorrowInIndia();
@@ -39,25 +70,43 @@ export function HomeExperience({
     setStartDate(currentTomorrow);
     setEndDate(currentTomorrow);
     setBookingDate(currentTomorrow);
+    setBookingReturnDate(currentTomorrow);
   }, []);
 
   useEffect(() => {
     if (!bookingOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isBookingSending) setBookingOpen(false);
+      if (event.key === "Escape" && !isBookingSending) {
+        bookingTriggerRef.current?.focus();
+        setBookingOpen(false);
+      }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [bookingOpen, isBookingSending]);
 
+  useEffect(() => {
+    if (!bookingOpen) return;
+    bookingModalRef.current
+      ?.querySelector<HTMLInputElement>('input:not([type="hidden"])')
+      ?.focus();
+  }, [bookingOpen]);
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSearchNotice(
-      `Explore ${vehicles.length} vehicle options for ${pickupLocation.trim()} to ${dropLocation.trim()}.`
+    bookingTriggerRef.current = event.currentTarget.querySelector<HTMLButtonElement>(
+      ".booking-search-submit"
     );
-    document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth" });
+    setSelectedVehicle("");
+    setBookingNotice("");
+    setBookingSuccess(false);
+    setBookingDate(startDate);
+    setBookingReturnDate(
+      serviceMode === "self-drive" || tripType === "round-trip" ? endDate : ""
+    );
+    setBookingOpen(true);
   }
 
   async function handleBookingSubmit(event: FormEvent<HTMLFormElement>) {
@@ -69,7 +118,12 @@ export function HomeExperience({
     const payload = Object.fromEntries(
       Array.from(formData.entries(), ([key, value]) => [key, String(value)])
     );
-    payload.enquiryAbout = selectedVehicle || "General journey enquiry";
+    payload.enquiryAbout =
+      selectedVehicle ||
+      (serviceMode === "self-drive"
+        ? "Self Drive car rental"
+        : `Pick & Drop (${tripType === "round-trip" ? "round trip" : "one way"})`);
+    payload.returnDate = bookingReturnDate;
 
     setBookingNotice("");
     setIsBookingSending(true);
@@ -98,7 +152,9 @@ export function HomeExperience({
 
       formElement.reset();
       setBookingDate(tomorrow);
+      setBookingReturnDate(tomorrow);
       setBookingNotice("");
+      bookingTriggerRef.current?.focus();
       setBookingOpen(false);
       setBookingSuccess(true);
     } catch (error) {
@@ -109,16 +165,20 @@ export function HomeExperience({
     }
   }
 
-  function openBooking(vehicleName: string) {
+  function openBooking(vehicleName: string, trigger: HTMLButtonElement) {
+    bookingTriggerRef.current = trigger;
+    setServiceMode("pick-drop");
     setSelectedVehicle(vehicleName);
     setBookingNotice("");
     setBookingSuccess(false);
-    setBookingDate(tomorrow);
+    setBookingDate(startDate);
+    setBookingReturnDate(tripType === "round-trip" ? endDate : "");
     setBookingOpen(true);
   }
 
   function closeBooking() {
     if (isBookingSending) return;
+    bookingTriggerRef.current?.focus();
     setBookingOpen(false);
   }
 
@@ -178,110 +238,187 @@ export function HomeExperience({
         <div className="booking-body">
           <form onSubmit={handleSearch}>
             <div className="booking-heading">
-              <h2>Where will the road take you?</h2>
-              <p>Choose your pickup, destination, and travel dates.</p>
+              <h2>How would you like to travel?</h2>
+              <p>Choose a service to see the details we need for your trip.</p>
             </div>
-            <div className="form-grid booking-search-grid">
-              <div className="input-box booking-pickup">
-                <label htmlFor="pickup">Pickup location</label>
-                <div className="input-field">
-                  <span className="booking-location-icon" aria-hidden="true">⌖</span>
-                  <input
-                    id="pickup"
-                    name="pickup"
-                    list="booking-locations"
-                    value={pickupLocation}
-                    onChange={(event) => setPickupLocation(event.target.value)}
-                    placeholder="Enter pickup location"
-                    required
-                  />
-                  {pickupLocation && (
-                    <button
-                      type="button"
-                      className="clear-btn"
-                      aria-label="Clear pickup location"
-                      onClick={() => setPickupLocation("")}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              </div>
+            <div className="booking-mode-switch" role="group" aria-label="Choose a rental service">
               <button
-                className="swap-locations"
                 type="button"
-                aria-label="Swap pickup and drop locations"
+                className="booking-mode-option"
+                aria-pressed={serviceMode === "pick-drop"}
+                onClick={() => setServiceMode("pick-drop")}
+              >
+                <span className="booking-mode-icon" aria-hidden="true">⌖</span>
+                <span><strong>Pick &amp; Drop</strong><small>Travel with a professional driver</small></span>
+              </button>
+              <button
+                type="button"
+                className="booking-mode-option"
+                aria-pressed={serviceMode === "self-drive"}
                 onClick={() => {
-                  setPickupLocation(dropLocation);
-                  setDropLocation(pickupLocation);
+                  setServiceMode("self-drive");
+                  if (endDate <= startDate) setEndDate(getNextIsoDate(startDate));
                 }}
               >
-                <span aria-hidden="true">⇄</span>
-              </button>
-              <div className="input-box booking-drop">
-                <label htmlFor="dropoff">Drop location</label>
-                <div className="input-field">
-                  <span className="booking-location-icon" aria-hidden="true">⌖</span>
-                  <input
-                    id="dropoff"
-                    name="dropoff"
-                    list="booking-locations"
-                    value={dropLocation}
-                    onChange={(event) => setDropLocation(event.target.value)}
-                    placeholder="Enter drop location"
-                    required
-                  />
-                  {dropLocation && (
-                    <button
-                      type="button"
-                      className="clear-btn"
-                      aria-label="Clear drop location"
-                      onClick={() => setDropLocation("")}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              </div>
-              <label className="date-box booking-start-date">
-                <span>Start Date</span>
-                <input
-                  type="date"
-                  aria-label="Start date"
-                  min={tomorrow}
-                  value={startDate}
-                  required
-                  onChange={(event) => {
-                    const nextStartDate = event.target.value;
-                    setStartDate(nextStartDate);
-                    if (endDate < nextStartDate) setEndDate(nextStartDate);
-                  }}
-                />
-              </label>
-              <label className="date-box booking-end-date">
-                <span>End Date</span>
-                <input
-                  type="date"
-                  aria-label="End date"
-                  min={startDate || tomorrow}
-                  value={endDate}
-                  required
-                  onChange={(event) => setEndDate(event.target.value)}
-                />
-              </label>
-              <datalist id="booking-locations">
-                <option value="Pune, Maharashtra" />
-                <option value="Mumbai, Maharashtra" />
-                <option value="Nashik, Maharashtra" />
-                <option value="Pune Airport, Lohegaon" />
-                <option value="Pune Railway Station" />
-                <option value="Star - Bhekrai Nagar, Fursungi" />
-              </datalist>
-              <button type="submit" className="submit-btn booking-search-submit">
-                Find your ride <span aria-hidden="true">→</span>
+                <span className="booking-mode-icon" aria-hidden="true">↗</span>
+                <span><strong>Self Drive</strong><small>Take the wheel on your own schedule</small></span>
               </button>
             </div>
-            {searchNotice && <p className="form-status" role="status">{searchNotice}</p>}
+
+            {serviceMode === "pick-drop" ? (
+              <>
+                <div className="booking-form-intro">
+                  <div><strong>Chauffeur-driven journey</strong><span>Tell us where to pick you up and drop you off.</span></div>
+                  <div className="booking-trip-toggle" role="group" aria-label="Pick & Drop trip type">
+                    <button type="button" aria-pressed={tripType === "one-way"} onClick={() => setTripType("one-way")}>One way</button>
+                    <button type="button" aria-pressed={tripType === "round-trip"} onClick={() => setTripType("round-trip")}>Round trip</button>
+                  </div>
+                </div>
+                <div className={`booking-fields-grid ${tripType === "round-trip" ? "booking-fields-pick-drop" : "booking-fields-one-way"}`}>
+                  <div className="input-box booking-pickup">
+                    <label htmlFor="pickup">Pickup location</label>
+                    <div className="input-field">
+                      <span className="booking-location-icon" aria-hidden="true">⌖</span>
+                      <input
+                        id="pickup"
+                        name="pickup"
+                        list="booking-locations"
+                        value={pickupLocation}
+                        onChange={(event) => setPickupLocation(event.target.value)}
+                        placeholder="Enter pickup location"
+                        required
+                      />
+                      {pickupLocation && (
+                        <button type="button" className="clear-btn" aria-label="Clear pickup location" onClick={() => setPickupLocation("")}>×</button>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    className="swap-locations"
+                    type="button"
+                    aria-label="Swap pickup and drop locations"
+                    onClick={() => {
+                      setPickupLocation(dropLocation);
+                      setDropLocation(pickupLocation);
+                    }}
+                  >
+                    <span aria-hidden="true">⇄</span><span className="swap-label">Swap</span>
+                  </button>
+                  <div className="input-box booking-drop">
+                    <label htmlFor="dropoff">Drop location</label>
+                    <div className="input-field">
+                      <span className="booking-location-icon" aria-hidden="true">⌖</span>
+                      <input
+                        id="dropoff"
+                        name="dropoff"
+                        list="booking-locations"
+                        value={dropLocation}
+                        onChange={(event) => setDropLocation(event.target.value)}
+                        placeholder="Enter drop location"
+                        required
+                      />
+                      {dropLocation && (
+                        <button type="button" className="clear-btn" aria-label="Clear drop location" onClick={() => setDropLocation("")}>×</button>
+                      )}
+                    </div>
+                  </div>
+                  <label className="date-box booking-start-date">
+                    <span>Pickup date</span>
+                    <input
+                      type="date"
+                      aria-label="Pickup date"
+                      min={tomorrow}
+                      value={startDate}
+                      required
+                      onChange={(event) => {
+                        const nextStartDate = event.target.value;
+                        setStartDate(nextStartDate);
+                        if (endDate < nextStartDate) setEndDate(nextStartDate);
+                      }}
+                    />
+                  </label>
+                  {tripType === "round-trip" && (
+                    <label className="date-box booking-end-date">
+                      <span>Return date</span>
+                      <input
+                        type="date"
+                        aria-label="Return date"
+                        min={startDate || tomorrow}
+                        value={endDate}
+                        required
+                        onChange={(event) => setEndDate(event.target.value)}
+                      />
+                    </label>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="booking-form-intro">
+                  <div><strong>Your car, your route</strong><span>Choose your pickup city and dates. Return the car to the same city.</span></div>
+                </div>
+                <div className="booking-fields-grid booking-fields-self-drive">
+                  <div className="input-box booking-pickup">
+                    <label htmlFor="self-drive-city">Pickup city</label>
+                    <div className="input-field">
+                      <span className="booking-location-icon" aria-hidden="true">⌖</span>
+                      <input
+                        id="self-drive-city"
+                        name="pickupCity"
+                        list="booking-locations"
+                        value={pickupLocation}
+                        onChange={(event) => setPickupLocation(event.target.value)}
+                        placeholder="Choose your pickup city"
+                        required
+                      />
+                      {pickupLocation && (
+                        <button type="button" className="clear-btn" aria-label="Clear pickup city" onClick={() => setPickupLocation("")}>×</button>
+                      )}
+                    </div>
+                  </div>
+                  <label className="date-box booking-start-date">
+                    <span>Pickup date</span>
+                    <input
+                      type="date"
+                      aria-label="Pickup date"
+                      min={tomorrow}
+                      value={startDate}
+                      required
+                      onChange={(event) => {
+                        const nextStartDate = event.target.value;
+                        setStartDate(nextStartDate);
+                        if (endDate <= nextStartDate) setEndDate(getNextIsoDate(nextStartDate));
+                      }}
+                    />
+                  </label>
+                  <label className="date-box booking-end-date">
+                    <span>Return date</span>
+                    <input
+                      type="date"
+                      aria-label="Return date"
+                      min={getNextIsoDate(startDate || tomorrow)}
+                      value={endDate}
+                      required
+                      onChange={(event) => setEndDate(event.target.value)}
+                    />
+                  </label>
+                </div>
+              </>
+            )}
+            <datalist id="booking-locations">
+              <option value="Pune, Maharashtra" />
+              <option value="Mumbai, Maharashtra" />
+              <option value="Nashik, Maharashtra" />
+              <option value="Pune Airport, Lohegaon" />
+              <option value="Pune Railway Station" />
+              <option value="Star - Bhekrai Nagar, Fursungi" />
+            </datalist>
+            <div className="booking-search-footer">
+              <p><span aria-hidden="true">✓</span> No payment now. We’ll confirm availability and pricing with you.</p>
+              <button type="submit" className="submit-btn booking-search-submit">
+                {serviceMode === "self-drive" ? "Request Self Drive availability" : "Continue with Pick & Drop"} <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </form>
         </div>
         <div className="bottom-accent-bar" />
@@ -289,24 +426,49 @@ export function HomeExperience({
 
       <section id="fleet" className="section">
         <div className="section-heading">
-          <span className="eyebrow">Your journey, your way</span>
-          <h2>Find your perfect ride.</h2>
-          <p>From quick city rides to long-distance comfort, discover a vehicle that fits the way you travel.</p>
+          <span className="eyebrow">Pune fleet favorites</span>
+          <h2>Choose a car for your journey.</h2>
+          <p>Compact city cars, comfortable sedans, spacious MPVs and electric options for travel around Pune and beyond.</p>
         </div>
+        <div className="fleet-filters" role="group" aria-label="Filter vehicles by category">
+          {fleetFilters.map((filter) => (
+            <button
+              className={`fleet-filter${fleetCategory === filter.value ? " active" : ""}`}
+              type="button"
+              key={filter.value}
+              aria-pressed={fleetCategory === filter.value}
+              onClick={() => setFleetCategory(filter.value)}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <p className="fleet-note">Photos are for reference; exact trim and availability may vary. Ask us for current options and an affordable quote.</p>
         {vehicles.length ? (
           <div className="fleet-grid">
-            {vehicles.map((vehicle) => (
+            {visibleVehicles.map((vehicle) => (
               <article className="car-card" key={vehicle.id}>
                 <div className="vehicle-image">
-                  <img src={vehicle.image || vehicle.image_path || ""} alt={vehicle.model} width={600} height={400} loading="lazy" decoding="async" />
+                  <img src={vehicle.image || vehicle.image_path || ""} alt={vehicle.imageAlt || `${vehicle.model} reference photo`} width={600} height={400} loading="lazy" decoding="async" />
                   <span className="vehicle-label">{vehicle.segment}</span>
+                  {vehicle.imageCredit && vehicle.imageCreditUrl && !vehicle.image?.startsWith("/") && !vehicle.image_path?.startsWith("/") && (
+                    <div className="image-attribution">
+                      <a href={vehicle.imageCreditUrl} target="_blank" rel="noreferrer">{vehicle.imageCredit}</a>
+                      {vehicle.imageLicense && vehicle.imageLicenseUrl && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <a href={vehicle.imageLicenseUrl} target="_blank" rel="noreferrer">{vehicle.imageLicense}</a>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="car-details">
                   <h3>{vehicle.model}</h3>
-                  <div className="car-features"><span>{vehicle.capacity}</span><span>Professional chauffeur</span></div>
+                  <div className="car-features"><span>{vehicle.capacity}</span><span>{vehicle.powertrain}</span></div>
                   <div className="car-price">
-                    <span className="price-tag">₹{vehicle.rate_per_day} <small>/ day</small></span>
-                    <button className="btn-secondary" type="button" onClick={() => openBooking(vehicle.model)}>Enquire <span aria-hidden="true">→</span></button>
+                    <span className="price-tag">Affordable pricing<small>Quote on request</small></span>
+                    <button className="btn-secondary" type="button" onClick={(event) => openBooking(vehicle.model, event.currentTarget)}>Enquire <span aria-hidden="true">→</span></button>
                   </div>
                 </div>
               </article>
@@ -333,10 +495,10 @@ export function HomeExperience({
                 </div>
                 <div className="car-details">
                   <h3>{route.name}</h3>
-                  <div className="car-features"><span>One-way from</span><span>{route.duration}</span></div>
+                    <div className="car-features"><span>One-way</span><span>{route.duration}</span></div>
                   <div className="car-price">
-                    <span className="price-tag">{route.price}</span>
-                    <button className="btn-secondary" type="button" onClick={() => openBooking(route.name)}>Enquire <span aria-hidden="true">→</span></button>
+                      <span className="price-tag">{route.priceLabel}</span>
+                    <button className="btn-secondary" type="button" onClick={(event) => openBooking(route.name, event.currentTarget)}>Enquire <span aria-hidden="true">→</span></button>
                   </div>
                 </div>
               </article>
@@ -371,17 +533,26 @@ export function HomeExperience({
           if (event.target === event.currentTarget && !isBookingSending) closeBooking();
         }}
       >
-        <div className="modal-content">
+        <div className="modal-content" ref={bookingModalRef}>
           <button className="modal-close" type="button" aria-label="Close booking form" onClick={closeBooking} disabled={isBookingSending}>×</button>
           <span className="eyebrow">Let’s make it happen</span>
-          <h2 id="booking-title">Enquire about{selectedVehicle ? ` ${selectedVehicle}` : " your ride"}</h2>
+          <h2 id="booking-title">{selectedVehicle ? `Enquire about ${selectedVehicle}` : `Your ${serviceMode === "self-drive" ? "Self Drive" : "Pick & Drop"} request`}</h2>
           <form className="booking-form-modal" onSubmit={handleBookingSubmit}>
+            <input type="hidden" name="pickup" value={pickupLocation} />
+            <input type="hidden" name="drop" value={serviceMode === "self-drive" ? pickupLocation : dropLocation} />
+            <input type="hidden" name="travelDate" value={bookingDate} />
+            <input type="hidden" name="returnDate" value={bookingReturnDate} />
+            <input type="hidden" name="serviceMode" value={serviceMode} />
+            <div className="booking-trip-summary">
+              <div><span>Service</span><strong>{serviceMode === "self-drive" ? "Self Drive" : `Pick & Drop · ${tripType === "round-trip" ? "Round trip" : "One way"}`}</strong></div>
+              <div><span>{serviceMode === "self-drive" ? "Pickup & return city" : "Pickup"}</span><strong>{pickupLocation}</strong></div>
+              {serviceMode === "pick-drop" && <div><span>Drop</span><strong>{dropLocation}</strong></div>}
+              <div><span>Travel dates</span><strong>{formatBookingDate(bookingDate)}{bookingReturnDate ? ` – ${formatBookingDate(bookingReturnDate)}` : ""}</strong></div>
+              <button type="button" className="booking-edit-trip" onClick={closeBooking}>← Edit trip details</button>
+            </div>
             <div className="form-group"><label htmlFor="booking-name">Full name</label><div className="input-icon"><span aria-hidden="true">✦</span><input id="booking-name" name="name" autoComplete="name" required /></div></div>
             <div className="form-group"><label htmlFor="booking-phone">Phone number</label><div className="input-icon"><span aria-hidden="true">↗</span><input id="booking-phone" name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={10} pattern="[0-9]{10}" /></div></div>
             <div className="form-group"><label htmlFor="booking-email">Email</label><div className="input-icon"><span aria-hidden="true">@</span><input id="booking-email" name="email" type="email" autoComplete="email" required /></div></div>
-            <div className="form-group"><label htmlFor="booking-pickup">Pickup location</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-pickup" name="pickup" required /></div></div>
-            <div className="form-group"><label htmlFor="booking-drop">Drop location</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-drop" name="drop" required /></div></div>
-            <div className="form-group"><label htmlFor="booking-date">Travel date</label><div className="input-icon"><span aria-hidden="true">•</span><input id="booking-date" name="travelDate" type="date" min={tomorrow} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required /></div></div>
             <button type="submit" className="btn-primary" disabled={isBookingSending} aria-busy={isBookingSending}>
               {isBookingSending ? (
                 <>
@@ -420,4 +591,21 @@ export function HomeExperience({
 
 function isResponseObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function formatBookingDate(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function getNextIsoDate(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const nextDate = new Date(Date.UTC(year, month - 1, day));
+  nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+  return nextDate.toISOString().slice(0, 10);
 }

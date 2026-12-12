@@ -147,9 +147,11 @@ export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) 
             <label htmlFor="quote-vehicle">Vehicle Type</label>
             <select id="quote-vehicle" name="vehicleType">
               <option value="all">All Categories</option>
+              <option value="hatchback">Hatchback</option>
               <option value="sedan">Sedan</option>
+              <option value="mpv">MPV</option>
               <option value="suv">SUV</option>
-              <option value="luxury">Luxury</option>
+              <option value="electric">Electric</option>
             </select>
           </div>
           <div className="form-group full-width">

@@ -10,12 +10,12 @@ export function AboutDetails() {
       <div id="moreDetails" className={`expanded-content${expanded ? " open" : ""}`} aria-hidden={!expanded}>
         <div className="detail-section">
           <h2>Our Diverse Fleet Categories</h2>
-          <p>Every vehicle in our fleet undergoes rigorous multi-point safety inspections:</p>
+          <p>Explore compact city cars, comfortable sedans, family-sized MPVs and electric options:</p>
           <ul className="fleet-list">
-            <li><strong>Executive Sedans:</strong> Honda City, Maruti Dzire, Hyundai Verna</li>
-            <li><strong>Premium &amp; Family SUVs:</strong> Toyota Innova Crysta, Maruti Ertiga, Mahindra XUV700</li>
-            <li><strong>Luxury Cars:</strong> Mercedes-Benz C-Class, BMW 5 Series, Audi A6</li>
-            <li><strong>Group Travel &amp; Vans:</strong> Force Urbania, Tempo Travellers (12-26 Seater)</li>
+            <li><strong>Hatchbacks:</strong> WagonR, Celerio, Tour H3, Tata Tiago</li>
+            <li><strong>Sedans:</strong> Dzire Tour S, Hyundai Aura, Tata Tigor</li>
+            <li><strong>MPVs &amp; SUVs:</strong> Ertiga Tour M, Innova Crysta, Innova Hycross, Kia Carens</li>
+            <li><strong>Electric:</strong> Tata Tiago EV and VinFast VF 6</li>
           </ul>
         </div>
         <div className="detail-section">
@@ -27,7 +27,7 @@ export function AboutDetails() {
         </div>
         <div className="detail-section">
           <h2>Why Travel With Us?</h2>
-          <p>We combine upfront transparent pricing with zero hidden fees, 24/7 dedicated customer assistance, and fully insured vehicles.</p>
+          <p>Choose a vehicle that suits your trip, then request an affordable quote based on your route and travel dates. Availability and exact variants are confirmed with our team.</p>
         </div>
       </div>
       <button

@@ -15,6 +15,7 @@ interface SiteEnquiry {
   pickup: string;
   drop: string;
   travelDate: string;
+  returnDate: string;
   enquiryAbout: string;
 }
 
@@ -25,6 +26,8 @@ function validateEnquiry(body: Record<string, unknown>): SiteEnquiry | null {
   const pickup = readText(body, "pickup", 250);
   const drop = readText(body, "drop", 250);
   const travelDate = readText(body, "travelDate", 10);
+  const returnDate = readText(body, "returnDate", 10) || "";
+  const serviceMode = readText(body, "serviceMode", 20);
   const enquiryAbout = readText(body, "enquiryAbout", 150);
 
   if (
@@ -37,13 +40,18 @@ function validateEnquiry(body: Record<string, unknown>): SiteEnquiry | null {
     !drop ||
     !travelDate ||
     !enquiryAbout ||
+    (serviceMode !== "" && serviceMode !== "pick-drop" && serviceMode !== "self-drive") ||
     !isValidIsoDate(travelDate) ||
-    travelDate < getTomorrowInIndia()
+    travelDate < getTomorrowInIndia() ||
+    (returnDate !== "" &&
+      (!isValidIsoDate(returnDate) ||
+        returnDate < travelDate ||
+        (serviceMode === "self-drive" && returnDate === travelDate)))
   ) {
     return null;
   }
 
-  return { name, email, phone, pickup, drop, travelDate, enquiryAbout };
+  return { name, email, phone, pickup, drop, travelDate, returnDate, enquiryAbout };
 }
 
 export async function POST(request: Request) {
@@ -62,7 +70,7 @@ export async function POST(request: Request) {
   const enquiry = validateEnquiry(payload);
   if (!enquiry) {
     return Response.json(
-      { error: "Please check your email, phone number, travel date, and required fields." },
+      { error: "Please check your email, phone number, pickup and return dates, and required fields." },
       { status: 400 }
     );
   }
