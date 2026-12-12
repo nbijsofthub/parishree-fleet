@@ -53,7 +53,7 @@ The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds 
 
 ### Slow first load (cold start)
 
-Pages are prerendered at build time because all page content comes from `src/config/site-config.ts`; content changes take effect after a new deployment, so the static output does not need runtime ISR cache writes. Multi-second first loads typically indicate the App Service worker had been unloaded and had to cold-start Node.js — this cannot be fixed in code alone, the Azure settings below must be checked:
+Page routes are rendered on the server for each request so Azure cannot keep serving stale prerendered pages after a deployment. Fleet and company content still comes from `src/config/site-config.ts`. Multi-second first loads can indicate the App Service worker had been unloaded and had to cold-start Node.js — this cannot be fixed in code alone, the Azure settings below must be checked:
 
 1. **Upgrade off the Free/Shared tier if needed.** On F1 (Free) and D1 (Shared) App Services the app is unloaded after ~20 minutes of inactivity and **Always On cannot be enabled**. Change the App Service plan scale-up to **B1 (Basic) or higher**.
 2. **Turn Always On on:** Web App → Configuration → General settings → **Always On = On**, so a worker stays loaded and ready.
@@ -61,7 +61,7 @@ Pages are prerendered at build time because all page content comes from `src/con
 4. **Startup command** must be `node server.js` (Configuration → General settings), not `npm start`.
 5. The deploy workflow restarts the app and then warms it up (`Warm up Azure App Service` step) so the cold start after a deployment is paid by the pipeline, not by the first visitor. It does not keep an idle app loaded between deploys — that is what Always On (step 2) is for.
 
-> **Stale pages after a successful deploy?** Pages are fully static (no `revalidate`), and the standalone package contains no `.next/cache`. Next.js creates that cache at runtime under `wwwroot/.next/cache` on Azure, and ZipDeploy does not delete it — so an old prerendered page can be served forever (`x-nextjs-cache: HIT`, `Cache-Control: s-maxage=31536000`) even though the new code, API data, and `public/` files deployed correctly. The workflow's **Clear Next.js cache** step deletes `wwwroot/.next/cache` via Kudu before restarting. Manual fix: Web App → Advanced Tools (Kudu) → Debug console → CMD → `cd site\wwwroot\.next` → delete the `cache` folder → Restart the app, then hard-refresh the browser (`Ctrl+F5`).
+> **Deployment verification:** The workflow derives the warm-up URL from the App Service publish profile when `NEXT_PUBLIC_SITE_URL` is unset. It fails the run if the site does not return HTTP 200, rather than reporting a successful deployment with an unsuccessful warm-up.
 
 Verify in Azure Portal → Web App → **Diagnose and solve problems → Availability → Cold Start** / App Service plan metrics (CPU quota throttling on F1/B1 also shows here).
 

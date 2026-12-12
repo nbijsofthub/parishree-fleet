@@ -48,63 +48,6 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: deploy
 
-      - name: Clear Next.js cache
-        env:
-          AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-        run: |
-          python3 - <<'PY'
-          import base64
-          import os
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-          import xml.etree.ElementTree as ET
-
-          root = ET.fromstring(os.environ["AZURE_WEBAPP_PUBLISH_PROFILE"])
-          profiles = [
-              profile
-              for profile in root.findall("publishProfile")
-              if profile.get("publishMethod") in {"ZipDeploy", "MSDeploy"}
-              and profile.get("publishUrl")
-              and profile.get("userName")
-              and profile.get("userPWD")
-          ]
-          profile = next(
-              (item for item in profiles if item.get("publishMethod") == "ZipDeploy"),
-              None,
-          )
-          if profile is None:
-              profile = next(iter(profiles), None)
-          if profile is None:
-              raise RuntimeError("No compatible App Service publish profile was found.")
-
-          publish_url = profile.attrib["publishUrl"]
-          if "://" not in publish_url:
-              publish_url = f"https://{publish_url}"
-          hostname = urllib.parse.urlsplit(publish_url).hostname
-          if not hostname or ".scm." not in hostname:
-              raise RuntimeError("The publish profile does not contain a valid SCM hostname.")
-
-          credentials = f'{profile.attrib["userName"]}:{profile.attrib["userPWD"]}'
-          authorization = base64.b64encode(credentials.encode()).decode()
-          request = urllib.request.Request(
-              f"https://{hostname}/api/vfs/site/wwwroot/.next/cache",
-              method="DELETE",
-              headers={"Authorization": f"Basic {authorization}"},
-          )
-          try:
-              with urllib.request.urlopen(request, timeout=60) as response:
-                  print(f"Next.js cache cleared (HTTP {response.status}).")
-          except urllib.error.HTTPError as error:
-              if error.code == 404:
-                  print("No Next.js cache directory found; nothing to clear.")
-              else:
-                  print(
-                      f"::warning::Could not clear Next.js cache (HTTP {error.code}); "
-                      "the site may keep serving stale prerendered pages until the cache is deleted manually via Kudu."
-                  )
-          PY
-
       - name: Restart Azure App Service
         env:
           AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
@@ -158,15 +101,51 @@ jobs:
           SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
         run: |
           if [ -z "$SITE_URL" ]; then
-            SITE_HOST=$(printf '%s' "$AZURE_WEBAPP_PUBLISH_PROFILE" | grep -o 'publishUrl="https://[^"]*\.scm\.[^"]*"' | head -1 | sed -E 's/publishUrl="https:\/\///; s/\.scm\././; s/"$//; s/\/.*//')
-            SITE_URL="https://${SITE_HOST}"
+            SITE_URL=$(python3 - <<'PY'
+          import os
+          import urllib.parse
+          import xml.etree.ElementTree as ET
+
+          root = ET.fromstring(os.environ["AZURE_WEBAPP_PUBLISH_PROFILE"])
+          profiles = [
+              profile
+              for profile in root.findall("publishProfile")
+              if profile.get("publishMethod") in {"ZipDeploy", "MSDeploy"}
+              and profile.get("publishUrl")
+          ]
+          profile = next(
+              (item for item in profiles if item.get("publishMethod") == "ZipDeploy"),
+              None,
+          )
+          if profile is None:
+              profile = next(iter(profiles), None)
+          if profile is None:
+              raise RuntimeError("No compatible App Service publish profile was found.")
+
+          publish_url = profile.attrib["publishUrl"]
+          if "://" not in publish_url:
+              publish_url = f"https://{publish_url}"
+          hostname = urllib.parse.urlsplit(publish_url).hostname
+          if not hostname or ".scm." not in hostname:
+              raise RuntimeError("The publish profile does not contain a valid SCM hostname.")
+
+          print(f"https://{hostname.replace('.scm.', '.', 1)}")
+          PY
+          )
           fi
+          case "$SITE_URL" in
+            https://*) ;;
+            *) echo "::error::SITE_URL must be an https URL."; exit 1 ;;
+          esac
           echo "Warming up $SITE_URL"
           for attempt in $(seq 1 36); do
-            if curl -fsS --max-time 60 -o /dev/null "$SITE_URL/"; then
-              echo "Warm-up succeeded on attempt $attempt."
-              exit 0
+            if status=$(curl -sS -L --connect-timeout 5 --max-time 15 -o /dev/null -w '%{http_code}' "$SITE_URL/"); then
+              if [ "$status" = "200" ]; then
+                echo "Warm-up succeeded on attempt $attempt."
+                exit 0
+              fi
             fi
             sleep 5
           done
-          echo "::warning::Warm-up did not receive HTTP 200 within 3 minutes; the first visitor may hit a cold start."
+          echo "::error::Warm-up did not receive HTTP 200 within 3 minutes."
+          exit 1
