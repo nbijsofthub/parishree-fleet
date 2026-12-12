@@ -4,9 +4,19 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig, type FleetVehicle } from "@/src/config/site-config";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
+import { LocationAutocomplete } from "@/app/components/location-autocomplete";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
 type FleetCategory = "all" | "hatchback" | "sedan" | "mpv-suv" | "electric";
+type VehiclePreferenceOption = {
+  value: string;
+  label: string;
+  detail: string;
+  kind: "recommend" | "category" | "vehicle";
+  image?: string;
+};
+
+const BOOKING_SUCCESS_AUTO_DISMISS_MS = 8000;
 
 const fleetFilters: { value: FleetCategory; label: string }[] = [
   { value: "all", label: "All vehicles" },
@@ -27,11 +37,16 @@ export function HomeExperience({
   const [serviceMode, setServiceMode] = useState<"pick-drop" | "self-drive">("pick-drop");
   const [tripType, setTripType] = useState<"one-way" | "round-trip">("round-trip");
   const [fleetCategory, setFleetCategory] = useState<FleetCategory>("all");
+  const [vehiclePreference, setVehiclePreference] = useState("");
+  const [vehicleSearch, setVehicleSearch] = useState("");
+  const [vehiclePickerOpen, setVehiclePickerOpen] = useState(false);
+  const [activeVehicleOptionIndex, setActiveVehicleOptionIndex] = useState(0);
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [bookingNotice, setBookingNotice] = useState("");
   const [bookingOpen, setBookingOpen] = useState(false);
   const [isBookingSending, setIsBookingSending] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingSuccessKey, setBookingSuccessKey] = useState(0);
   const [pickupLocation, setPickupLocation] = useState("Pune, Maharashtra");
   const [dropLocation, setDropLocation] = useState("Mumbai, Maharashtra");
   const [startDate, setStartDate] = useState(initialTomorrow);
@@ -63,6 +78,67 @@ export function HomeExperience({
         return true;
     }
   });
+  const vehiclePreferenceLabel = getVehiclePreferenceLabel(vehiclePreference);
+  const vehiclePreferenceOptions: VehiclePreferenceOption[] = [
+    {
+      value: "",
+      label: "Let us recommend",
+      detail: "No vehicle preference",
+      kind: "recommend"
+    },
+    ...siteConfig.booking.vehicleCategories
+      .filter((category) => category.value !== "all")
+      .map((category) => {
+        const categoryVehicle = vehicles.find((vehicle) =>
+          category.value === "electric"
+            ? vehicle.powertrain.toLowerCase() === "electric"
+            : vehicle.segment.toLowerCase().includes(category.value)
+        );
+        return {
+          value: `category:${category.value}`,
+          label: category.value === "electric" ? "Any electric vehicle" : `Any ${category.label}`,
+          detail: "Vehicle category",
+          kind: "category" as const,
+          image: categoryVehicle?.image || categoryVehicle?.image_path
+        };
+      }),
+    ...vehicles.map((vehicle) => ({
+      value: `vehicle:${vehicle.model}`,
+      label: vehicle.model,
+      detail: `${vehicle.segment} · ${vehicle.capacity} · ${vehicle.powertrain}`,
+      kind: "vehicle" as const,
+      image: vehicle.image || vehicle.image_path
+    }))
+  ];
+  const selectedVehicleOption = vehiclePreferenceOptions.find(
+    (option) => option.value === vehiclePreference
+  );
+  const vehicleSearchQuery = vehicleSearch.trim().toLowerCase();
+  const filteredVehiclePreferenceOptions = vehiclePreferenceOptions.filter((option) =>
+    `${option.label} ${option.detail}`.toLowerCase().includes(vehicleSearchQuery)
+  );
+  const groupedVehiclePreferenceOptions = [
+    {
+      label: "Recommendation",
+      options: filteredVehiclePreferenceOptions.filter((option) => option.kind === "recommend")
+    },
+    {
+      label: "Vehicle categories",
+      options: filteredVehiclePreferenceOptions.filter((option) => option.kind === "category")
+    },
+    {
+      label: "Specific cars",
+      options: filteredVehiclePreferenceOptions.filter((option) => option.kind === "vehicle")
+    }
+  ];
+  let nextVehicleOptionIndex = 0;
+  const indexedVehiclePreferenceGroups = groupedVehiclePreferenceOptions
+    .filter((group) => group.options.length > 0)
+    .map((group) => {
+      const startIndex = nextVehicleOptionIndex;
+      nextVehicleOptionIndex += group.options.length;
+      return { ...group, startIndex };
+    });
 
   useEffect(() => {
     const currentTomorrow = getTomorrowInIndia();
@@ -86,6 +162,16 @@ export function HomeExperience({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [bookingOpen, isBookingSending]);
+
+  useEffect(() => {
+    if (!bookingSuccess) return;
+
+    const timer = window.setTimeout(() => {
+      setBookingSuccess(false);
+    }, BOOKING_SUCCESS_AUTO_DISMISS_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [bookingSuccess, bookingSuccessKey]);
 
   useEffect(() => {
     if (!bookingOpen) return;
@@ -118,11 +204,11 @@ export function HomeExperience({
     const payload = Object.fromEntries(
       Array.from(formData.entries(), ([key, value]) => [key, String(value)])
     );
-    payload.enquiryAbout =
-      selectedVehicle ||
-      (serviceMode === "self-drive"
-        ? "Self Drive car rental"
-        : `Pick & Drop (${tripType === "round-trip" ? "round trip" : "one way"})`);
+    const serviceDescription =
+      serviceMode === "self-drive"
+        ? "Self Drive rental (return to pickup city)"
+        : `Pick & Drop (${tripType === "round-trip" ? "round trip" : "one way"})`;
+    payload.enquiryAbout = `${serviceDescription} · ${selectedVehicle || vehiclePreferenceLabel}`;
     payload.returnDate = bookingReturnDate;
 
     setBookingNotice("");
@@ -157,6 +243,7 @@ export function HomeExperience({
       bookingTriggerRef.current?.focus();
       setBookingOpen(false);
       setBookingSuccess(true);
+      setBookingSuccessKey((key) => key + 1);
     } catch (error) {
       console.error("Failed to submit homepage enquiry.", error);
       setBookingNotice("We couldn't reach the email service. Please try again in a moment.");
@@ -239,7 +326,7 @@ export function HomeExperience({
           <form onSubmit={handleSearch}>
             <div className="booking-heading">
               <h2>How would you like to travel?</h2>
-              <p>Choose a service to see the details we need for your trip.</p>
+              <p>Choose your service, trip type, and vehicle preference.</p>
             </div>
             <div className="booking-mode-switch" role="group" aria-label="Choose a rental service">
               <button
@@ -268,7 +355,7 @@ export function HomeExperience({
             {serviceMode === "pick-drop" ? (
               <>
                 <div className="booking-form-intro">
-                  <div><strong>Chauffeur-driven journey</strong><span>Tell us where to pick you up and drop you off.</span></div>
+                  <div><strong>PariShree-driven journey</strong><span>Tell us where to pick you up and drop you off.</span></div>
                   <div className="booking-trip-toggle" role="group" aria-label="Pick & Drop trip type">
                     <button type="button" aria-pressed={tripType === "one-way"} onClick={() => setTripType("one-way")}>One way</button>
                     <button type="button" aria-pressed={tripType === "round-trip"} onClick={() => setTripType("round-trip")}>Round trip</button>
@@ -279,12 +366,11 @@ export function HomeExperience({
                     <label htmlFor="pickup">Pickup location</label>
                     <div className="input-field">
                       <span className="booking-location-icon" aria-hidden="true">⌖</span>
-                      <input
+                      <LocationAutocomplete
                         id="pickup"
                         name="pickup"
-                        list="booking-locations"
                         value={pickupLocation}
-                        onChange={(event) => setPickupLocation(event.target.value)}
+                        onChange={setPickupLocation}
                         placeholder="Enter pickup location"
                         required
                       />
@@ -308,12 +394,11 @@ export function HomeExperience({
                     <label htmlFor="dropoff">Drop location</label>
                     <div className="input-field">
                       <span className="booking-location-icon" aria-hidden="true">⌖</span>
-                      <input
+                      <LocationAutocomplete
                         id="dropoff"
                         name="dropoff"
-                        list="booking-locations"
                         value={dropLocation}
-                        onChange={(event) => setDropLocation(event.target.value)}
+                        onChange={setDropLocation}
                         placeholder="Enter drop location"
                         required
                       />
@@ -355,19 +440,18 @@ export function HomeExperience({
             ) : (
               <>
                 <div className="booking-form-intro">
-                  <div><strong>Your car, your route</strong><span>Choose your pickup city and dates. Return the car to the same city.</span></div>
+                  <div><strong>Your car, your route</strong><span>Choose your pickup and return dates. The car must be returned to the pickup city.</span></div>
                 </div>
                 <div className="booking-fields-grid booking-fields-self-drive">
                   <div className="input-box booking-pickup">
                     <label htmlFor="self-drive-city">Pickup city</label>
                     <div className="input-field">
                       <span className="booking-location-icon" aria-hidden="true">⌖</span>
-                      <input
+                      <LocationAutocomplete
                         id="self-drive-city"
                         name="pickupCity"
-                        list="booking-locations"
                         value={pickupLocation}
-                        onChange={(event) => setPickupLocation(event.target.value)}
+                        onChange={setPickupLocation}
                         placeholder="Choose your pickup city"
                         required
                       />
@@ -405,19 +489,206 @@ export function HomeExperience({
                 </div>
               </>
             )}
-            <datalist id="booking-locations">
-              <option value="Pune, Maharashtra" />
-              <option value="Mumbai, Maharashtra" />
-              <option value="Nashik, Maharashtra" />
-              <option value="Pune Airport, Lohegaon" />
-              <option value="Pune Railway Station" />
-              <option value="Star - Bhekrai Nagar, Fursungi" />
-            </datalist>
+            <div className="booking-preference-row">
+              <div className="booking-preference-main">
+            <div className="input-box booking-vehicle-choice">
+              <label htmlFor="booking-vehicle">Vehicle preference</label>
+              <div
+                className="booking-vehicle-picker"
+                onBlur={(event) => {
+                  if (
+                    event.relatedTarget instanceof Node &&
+                    event.currentTarget.contains(event.relatedTarget)
+                  ) {
+                    return;
+                  }
+                  setVehiclePickerOpen(false);
+                  setVehicleSearch("");
+                }}
+              >
+                <div className="booking-vehicle-search">
+                  <svg className="booking-vehicle-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.3" />
+                    <path d="m15.4 15.4 4.1 4.1" />
+                  </svg>
+                  <input
+                    id="booking-vehicle"
+                    type="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={vehiclePickerOpen}
+                    aria-haspopup="listbox"
+                    aria-controls="booking-vehicle-options"
+                    aria-activedescendant={
+                      vehiclePickerOpen && filteredVehiclePreferenceOptions[activeVehicleOptionIndex]
+                        ? `booking-vehicle-option-${activeVehicleOptionIndex}`
+                        : undefined
+                    }
+                    aria-describedby="booking-vehicle-help"
+                    autoComplete="off"
+                    placeholder="Search by car or category"
+                    value={
+                      vehiclePickerOpen
+                        ? vehicleSearch
+                        : vehiclePreference
+                          ? vehiclePreferenceLabel
+                          : ""
+                    }
+                    onFocus={() => {
+                      setVehiclePickerOpen(true);
+                      setVehicleSearch("");
+                      setActiveVehicleOptionIndex(0);
+                    }}
+                    onClick={() => setVehiclePickerOpen(true)}
+                    onChange={(event) => {
+                      setVehicleSearch(event.target.value);
+                      setVehiclePickerOpen(true);
+                      setActiveVehicleOptionIndex(0);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        setVehiclePickerOpen(true);
+                        setActiveVehicleOptionIndex((currentIndex) =>
+                          vehiclePickerOpen
+                            ? Math.min(
+                                currentIndex + 1,
+                                Math.max(filteredVehiclePreferenceOptions.length - 1, 0)
+                              )
+                            : 0
+                        );
+                      } else if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        setVehiclePickerOpen(true);
+                        setActiveVehicleOptionIndex((currentIndex) =>
+                          vehiclePickerOpen
+                            ? Math.max(currentIndex - 1, 0)
+                            : Math.max(filteredVehiclePreferenceOptions.length - 1, 0)
+                        );
+                      } else if (event.key === "Enter" && vehiclePickerOpen) {
+                        event.preventDefault();
+                        const activeOption =
+                          filteredVehiclePreferenceOptions[activeVehicleOptionIndex];
+                        if (activeOption) {
+                          setVehiclePreference(activeOption.value);
+                          setVehicleSearch("");
+                          setVehiclePickerOpen(false);
+                        }
+                      } else if (event.key === "Escape" && vehiclePickerOpen) {
+                        event.preventDefault();
+                        setVehicleSearch("");
+                        setVehiclePickerOpen(false);
+                      }
+                    }}
+                  />
+                  {vehiclePreference && (
+                    <button
+                      type="button"
+                      className="booking-vehicle-clear"
+                      aria-label="Clear vehicle preference"
+                      onPointerDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setVehiclePreference("");
+                        setVehicleSearch("");
+                        setVehiclePickerOpen(true);
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                  <span className="booking-vehicle-chevron" aria-hidden="true">
+                    {vehiclePickerOpen ? "⌃" : "⌄"}
+                  </span>
+                </div>
+                <div
+                  className="booking-vehicle-options"
+                  id="booking-vehicle-options"
+                  role="listbox"
+                  hidden={!vehiclePickerOpen}
+                >
+                  {indexedVehiclePreferenceGroups.map((group) => (
+                    <div key={group.label}>
+                      <div className="booking-vehicle-group-label" role="presentation">
+                        {group.label}
+                      </div>
+                      {group.options.map((option, groupIndex) => {
+                        const optionIndex = group.startIndex + groupIndex;
+                        return (
+                          <div
+                            id={`booking-vehicle-option-${optionIndex}`}
+                            className={`booking-vehicle-option${activeVehicleOptionIndex === optionIndex ? " active" : ""}`}
+                            key={option.value || "recommend"}
+                            role="option"
+                            aria-selected={option.value === vehiclePreference}
+                            onPointerDown={(event) => event.preventDefault()}
+                            onClick={() => {
+                              setVehiclePreference(option.value);
+                              setVehicleSearch("");
+                              setVehiclePickerOpen(false);
+                            }}
+                          >
+                            {option.image && (
+                              <img
+                                className="booking-vehicle-option-image"
+                                src={option.image}
+                                alt=""
+                                aria-hidden="true"
+                                width={64}
+                                height={44}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            )}
+                            <span className="booking-vehicle-option-copy">
+                              <strong>{option.label}</strong>
+                              <small>{option.detail}</small>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  {filteredVehiclePreferenceOptions.length === 0 && (
+                    <p className="booking-vehicle-empty" role="status">
+                      No matching cars or categories. Try a different search.
+                    </p>
+                  )}
+                </div>
+              </div>
+              <p className="booking-vehicle-help" id="booking-vehicle-help">
+                Search a model or category, or let us recommend one.
+              </p>
+            </div>
             <div className="booking-search-footer">
               <p><span aria-hidden="true">✓</span> No payment now. We’ll confirm availability and pricing with you.</p>
-              <button type="submit" className="submit-btn booking-search-submit">
-                {serviceMode === "self-drive" ? "Request Self Drive availability" : "Continue with Pick & Drop"} <span aria-hidden="true">→</span>
-              </button>
+            </div>
+              </div>
+              <div className="booking-selected-vehicle-column">
+                <div
+                  className="booking-selected-vehicle-photo"
+                  title={selectedVehicleOption?.image ? selectedVehicleOption.label : undefined}
+                >
+                  {selectedVehicleOption?.image ? (
+                    <img
+                      key={selectedVehicleOption.value}
+                      src={selectedVehicleOption.image}
+                      alt={selectedVehicleOption.label}
+                      width={640}
+                      height={427}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className="booking-selected-vehicle-photo-placeholder">
+                      <span aria-hidden="true">⌖</span>
+                      Select a vehicle to see its photo
+                    </span>
+                  )}
+                </div>
+                <button type="submit" className="submit-btn booking-search-submit">
+                  {serviceMode === "self-drive" ? "Request Self Drive availability" : "Continue with Pick & Drop"} <span aria-hidden="true">→</span>
+                </button>
+              </div>
             </div>
           </form>
         </div>
@@ -544,10 +815,11 @@ export function HomeExperience({
             <input type="hidden" name="returnDate" value={bookingReturnDate} />
             <input type="hidden" name="serviceMode" value={serviceMode} />
             <div className="booking-trip-summary">
-              <div><span>Service</span><strong>{serviceMode === "self-drive" ? "Self Drive" : `Pick & Drop · ${tripType === "round-trip" ? "Round trip" : "One way"}`}</strong></div>
+              <div><span>Service</span><strong>{serviceMode === "self-drive" ? "Self Drive rental · same-city return" : `Pick & Drop · ${tripType === "round-trip" ? "Round trip" : "One way"}`}</strong></div>
               <div><span>{serviceMode === "self-drive" ? "Pickup & return city" : "Pickup"}</span><strong>{pickupLocation}</strong></div>
               {serviceMode === "pick-drop" && <div><span>Drop</span><strong>{dropLocation}</strong></div>}
               <div><span>Travel dates</span><strong>{formatBookingDate(bookingDate)}{bookingReturnDate ? ` – ${formatBookingDate(bookingReturnDate)}` : ""}</strong></div>
+              <div><span>{selectedVehicle ? "Enquiry about" : "Vehicle preference"}</span><strong>{selectedVehicle || vehiclePreferenceLabel}</strong></div>
               <button type="button" className="booking-edit-trip" onClick={closeBooking}>← Edit trip details</button>
             </div>
             <div className="form-group"><label htmlFor="booking-name">Full name</label><div className="input-icon"><span aria-hidden="true">✦</span><input id="booking-name" name="name" autoComplete="name" required /></div></div>
@@ -591,6 +863,25 @@ export function HomeExperience({
 
 function isResponseObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function getVehiclePreferenceLabel(value: string): string {
+  if (!value) return "Please recommend a suitable vehicle";
+
+  if (value.startsWith("category:")) {
+    const categoryValue = value.slice("category:".length);
+    const category = siteConfig.booking.vehicleCategories.find(
+      (option) => option.value === categoryValue
+    );
+    if (!category) return "Please recommend a suitable vehicle";
+    return category.value === "electric" ? "Any electric vehicle" : `Any ${category.label}`;
+  }
+
+  if (value.startsWith("vehicle:")) {
+    return value.slice("vehicle:".length);
+  }
+
+  return "Please recommend a suitable vehicle";
 }
 
 function formatBookingDate(value: string): string {

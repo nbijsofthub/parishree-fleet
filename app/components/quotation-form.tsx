@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
+import { LocationAutocomplete } from "@/app/components/location-autocomplete";
 
 export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) {
   const router = useRouter();
@@ -109,11 +110,11 @@ export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) 
         <div className="form-grid">
           <div className="form-group">
             <label htmlFor="quote-pickup">Pickup location <span className="required">*</span></label>
-            <input id="quote-pickup" name="pickup" required />
+            <LocationAutocomplete id="quote-pickup" name="pickup" placeholder="Start typing your pickup location" required />
           </div>
           <div className="form-group">
             <label htmlFor="quote-drop">Drop location <span className="required">*</span></label>
-            <input id="quote-drop" name="drop" required />
+            <LocationAutocomplete id="quote-drop" name="drop" placeholder="Start typing your drop location" required />
           </div>
           <div className="form-group">
             <label htmlFor="quote-pickup-date">Pickup date <span className="required">*</span></label>

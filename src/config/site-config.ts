@@ -277,6 +277,32 @@ export const siteConfig = {
       { value: "mpv", label: "MPV" },
       { value: "suv", label: "SUV" },
       { value: "electric", label: "Electric" }
+    ],
+    locations: [
+      "Pune, Maharashtra",
+      "Mumbai, Maharashtra",
+      "Nashik, Maharashtra",
+      "Pune Airport, Lohegaon",
+      "Pune Railway Station",
+      "Bhekrai Nagar, Hadapsar, Pune",
+      "Hinjewadi, Pune",
+      "Baner, Pune",
+      "Koregaon Park, Pune",
+      "Viman Nagar, Pune",
+      "Kharadi, Pune",
+      "Pimpri-Chinchwad, Pune",
+      "Lonavala, Maharashtra",
+      "Mahabaleshwar, Maharashtra",
+      "Kolhapur, Maharashtra",
+      "Chhatrapati Sambhaji Nagar, Maharashtra",
+      "Shirdi, Maharashtra",
+      "Nagpur, Maharashtra",
+      "Solapur, Maharashtra",
+      "Satara, Maharashtra",
+      "Ratnagiri, Maharashtra",
+      "Thane, Maharashtra",
+      "Navi Mumbai, Maharashtra",
+      "Mumbai International Airport, T2"
     ]
   },
   popularRoutes: [
