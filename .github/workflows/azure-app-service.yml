@@ -48,6 +48,63 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: deploy
 
+      - name: Clear Next.js cache
+        env:
+          AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import xml.etree.ElementTree as ET
+
+          root = ET.fromstring(os.environ["AZURE_WEBAPP_PUBLISH_PROFILE"])
+          profiles = [
+              profile
+              for profile in root.findall("publishProfile")
+              if profile.get("publishMethod") in {"ZipDeploy", "MSDeploy"}
+              and profile.get("publishUrl")
+              and profile.get("userName")
+              and profile.get("userPWD")
+          ]
+          profile = next(
+              (item for item in profiles if item.get("publishMethod") == "ZipDeploy"),
+              None,
+          )
+          if profile is None:
+              profile = next(iter(profiles), None)
+          if profile is None:
+              raise RuntimeError("No compatible App Service publish profile was found.")
+
+          publish_url = profile.attrib["publishUrl"]
+          if "://" not in publish_url:
+              publish_url = f"https://{publish_url}"
+          hostname = urllib.parse.urlsplit(publish_url).hostname
+          if not hostname or ".scm." not in hostname:
+              raise RuntimeError("The publish profile does not contain a valid SCM hostname.")
+
+          credentials = f'{profile.attrib["userName"]}:{profile.attrib["userPWD"]}'
+          authorization = base64.b64encode(credentials.encode()).decode()
+          request = urllib.request.Request(
+              f"https://{hostname}/api/vfs/site/wwwroot/.next/cache",
+              method="DELETE",
+              headers={"Authorization": f"Basic {authorization}"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  print(f"Next.js cache cleared (HTTP {response.status}).")
+          except urllib.error.HTTPError as error:
+              if error.code == 404:
+                  print("No Next.js cache directory found; nothing to clear.")
+              else:
+                  print(
+                      f"::warning::Could not clear Next.js cache (HTTP {error.code}); "
+                      "the site may keep serving stale prerendered pages until the cache is deleted manually via Kudu."
+                  )
+          PY
+
       - name: Restart Azure App Service
         env:
           AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}

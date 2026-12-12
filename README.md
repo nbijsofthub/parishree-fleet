@@ -61,6 +61,8 @@ Pages are prerendered at build time because all page content comes from `src/con
 4. **Startup command** must be `node server.js` (Configuration → General settings), not `npm start`.
 5. The deploy workflow restarts the app and then warms it up (`Warm up Azure App Service` step) so the cold start after a deployment is paid by the pipeline, not by the first visitor. It does not keep an idle app loaded between deploys — that is what Always On (step 2) is for.
 
+> **Stale pages after a successful deploy?** Pages are fully static (no `revalidate`), and the standalone package contains no `.next/cache`. Next.js creates that cache at runtime under `wwwroot/.next/cache` on Azure, and ZipDeploy does not delete it — so an old prerendered page can be served forever (`x-nextjs-cache: HIT`, `Cache-Control: s-maxage=31536000`) even though the new code, API data, and `public/` files deployed correctly. The workflow's **Clear Next.js cache** step deletes `wwwroot/.next/cache` via Kudu before restarting. Manual fix: Web App → Advanced Tools (Kudu) → Debug console → CMD → `cd site\wwwroot\.next` → delete the `cache` folder → Restart the app, then hard-refresh the browser (`Ctrl+F5`).
+
 Verify in Azure Portal → Web App → **Diagnose and solve problems → Availability → Cold Start** / App Service plan metrics (CPU quota throttling on F1/B1 also shows here).
 
 SMTP settings are read at runtime, so adding them in Azure doesn't require exposing them to the GitHub build. Restart the Web App after changing its application settings.
