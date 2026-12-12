@@ -157,6 +157,11 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .hero h1 em { color: #d7bb8c; font-weight: 400; }
 .hero-content > p { max-width: 480px; margin-bottom: 30px; color: rgba(255, 255, 255, .8); font-size: 16px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-google-rating { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 9px 16px 9px 12px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(18, 32, 25, .38); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; backdrop-filter: blur(8px); transition: background .2s ease, border-color .2s ease; }
+.hero-google-rating:hover { border-color: rgba(255,255,255,.5); background: rgba(18, 32, 25, .55); }
+.hero-google-rating strong { color: #fff; font-size: 15px; }
+.google-rating-stars { position: relative; display: inline-block; color: rgba(255,255,255,.35); font-size: 15px; line-height: 1; letter-spacing: 2px; }
+.google-rating-stars-fill { position: absolute; inset: 0 auto auto 0; display: block; overflow: hidden; white-space: nowrap; color: #f5b942; }
 .hero .btn-primary { min-height: 50px; border-color: #d1ad72; background: #d1ad72; color: #1d2c24; }
 .hero .btn-primary:hover { border-color: #e0c493; background: #e0c493; }
 .hero .btn-outline { border-color: rgba(255,255,255,.55); color: #fff; }

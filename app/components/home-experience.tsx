@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig, type FleetVehicle } from "@/src/config/site-config";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
+import type { GoogleRating } from "@/src/lib/google-rating";
 import { LocationAutocomplete } from "@/app/components/location-autocomplete";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
@@ -28,9 +29,11 @@ const fleetFilters: { value: FleetCategory; label: string }[] = [
 
 export function HomeExperience({
   fleetByType,
+  googleRating,
   initialTomorrow
 }: {
   fleetByType: FleetByType;
+  googleRating: GoogleRating;
   initialTomorrow: string;
 }) {
   const [tomorrow, setTomorrow] = useState(initialTomorrow);
@@ -280,6 +283,42 @@ export function HomeExperience({
             <a className="btn-primary" href="#booking">Plan your journey <span aria-hidden="true">→</span></a>
             <Link className="btn-primary btn-outline" href="/services">Explore our services</Link>
           </div>
+          <a
+            className="hero-google-rating"
+            href={
+              googleRating.profileUrl ||
+              "https://www.google.com/maps/search/?api=1&query=PariShree%20Tours%20%26%20Travels%20Pune"
+            }
+            target="_blank"
+            rel="noreferrer"
+            aria-label={
+              googleRating.rating > 0
+                ? `Rated ${googleRating.rating.toFixed(1)} out of 5 from ${googleRating.reviewCount} Google reviews. Read our Google reviews`
+                : "View PariShree Tours & Travels on Google"
+            }
+          >
+            {googleRating.rating > 0 ? (
+              <>
+                <span className="google-rating-stars" aria-hidden="true">
+                  ★★★★★
+                  <span
+                    className="google-rating-stars-fill"
+                    style={{ width: `${(googleRating.rating / 5) * 100}%` }}
+                  >
+                    ★★★★★
+                  </span>
+                </span>
+                <strong>{googleRating.rating.toFixed(1)}</strong>
+                <span>
+                  {googleRating.reviewCount > 0
+                    ? `${googleRating.reviewCount.toLocaleString("en-IN")} Google reviews`
+                    : "Google reviews"}
+                </span>
+              </>
+            ) : (
+              <strong>View our Google reviews</strong>
+            )}
+          </a>
         </div>
         <div className="hero-drive" aria-hidden="true">
           <div className="hero-road" />

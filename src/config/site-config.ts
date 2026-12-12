@@ -269,6 +269,11 @@ export type CompanyConfig = typeof company;
 export const siteConfig = {
   company,
   fleet,
+  googleRating: {
+    rating: 0,
+    reviewCount: 0,
+    profileUrl: ""
+  },
   booking: {
     vehicleCategories: [
       { value: "all", label: "All Categories" },

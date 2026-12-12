@@ -67,6 +67,13 @@ Verify in Azure Portal → Web App → **Diagnose and solve problems → Availab
 
 SMTP settings are read at runtime, so adding them in Azure doesn't require exposing them to the GitHub build. Restart the Web App after changing its application settings.
 
+### Google rating badge
+
+The home hero shows stars, a rating, and review count when rating data is available. If no rating is configured, it still shows a link to Google reviews without displaying an invented score. Two ways to supply rating data — live values win over static ones:
+
+1. **Static (no API key):** set `googleRating` (`rating`, `reviewCount`, `profileUrl`) in `src/config/site-config.ts` to the values shown on your Google Business Profile, then redeploy. Update manually when they change.
+2. **Live (recommended):** in Google Cloud Console enable **Places API (New)** with a billing account, create a server-restricted API key, find your Place ID (Place ID Finder), and set `GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACE_ID` in Azure Environment variables. The server fetches `rating,userRatingCount,googleMapsUri` once a day (`src/lib/google-rating.ts`) and falls back to the static values on any error. If the score is still missing, check **App Service → Monitoring → Log stream** for `[google-rating]` messages; they identify missing settings or an API request failure without logging the key.
+
 ## Search engine optimization
 
 - The site generates `robots.txt`, `sitemap.xml`, and `llms.txt` from the current site configuration. The sitemap contains only public pages; the sign-in page is marked `noindex`.
