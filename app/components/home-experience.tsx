@@ -6,6 +6,7 @@ import { siteConfig, type FleetVehicle } from "@/src/config/site-config";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
 import type { GoogleRating } from "@/src/lib/google-rating";
 import { LocationAutocomplete } from "@/app/components/location-autocomplete";
+import { WhatsAppButton } from "@/app/components/whatsapp-button";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
 type FleetCategory = "all" | "hatchback" | "sedan" | "mpv" | "electric" | "large";
@@ -143,6 +144,34 @@ export function HomeExperience({
       nextVehicleOptionIndex += group.options.length;
       return { ...group, startIndex };
     });
+  const getBookingWhatsAppMessage = (formData: FormData) => {
+    const getValue = (name: string) => {
+      const value = formData.get(name);
+      return typeof value === "string" && value.trim() ? value.trim() : "Not provided";
+    };
+    const isSelfDrive = getValue("serviceMode") === "self-drive";
+    const travelDate = getValue("travelDate");
+    const returnDate = getValue("returnDate");
+
+    return [
+      `Hello ${siteConfig.company.companyName},`,
+      `I would like to enquire about ${selectedVehicle || vehiclePreferenceLabel}.`,
+      "",
+      "Contact details",
+      `Name: ${getValue("name")}`,
+      `Phone: ${getValue("phone")}`,
+      `Email: ${getValue("email")}`,
+      "",
+      "Trip details",
+      `Service: ${isSelfDrive ? "Self Drive rental" : `Pick & Drop · ${tripType === "round-trip" ? "Round trip" : "One way"}`}`,
+      ...(isSelfDrive
+        ? [`Pickup & return city: ${getValue("pickup")}`]
+        : [`Pickup: ${getValue("pickup")}`, `Drop: ${getValue("drop")}`]),
+      `Travel date: ${travelDate === "Not provided" ? travelDate : formatBookingDate(travelDate)}`,
+      `Return date: ${returnDate === "Not provided" ? "Not applicable" : formatBookingDate(returnDate)}`,
+      `Vehicle preference: ${selectedVehicle || vehiclePreferenceLabel}`
+    ].join("\n");
+  };
 
   useEffect(() => {
     const currentTomorrow = getTomorrowInIndia();
@@ -904,18 +933,25 @@ export function HomeExperience({
             <div className="form-group"><label htmlFor="booking-name">Full name</label><div className="input-icon"><span aria-hidden="true">✦</span><input id="booking-name" name="name" autoComplete="name" required /></div></div>
             <div className="form-group"><label htmlFor="booking-phone">Phone number</label><div className="input-icon"><span aria-hidden="true">↗</span><input id="booking-phone" name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={10} pattern="[0-9]{10}" /></div></div>
             <div className="form-group"><label htmlFor="booking-email">Email</label><div className="input-icon"><span aria-hidden="true">@</span><input id="booking-email" name="email" type="email" autoComplete="email" required /></div></div>
-            <button type="submit" className="btn-primary" disabled={isBookingSending} aria-busy={isBookingSending}>
-              {isBookingSending ? (
-                <>
-                  <span className="button-spinner" aria-hidden="true" />
-                  Sending enquiry...
-                </>
-              ) : (
-                <>
-                  Send enquiry <span aria-hidden="true">→</span>
-                </>
-              )}
-            </button>
+            <div className="form-submit-actions booking-submit-actions">
+              <button type="submit" className="btn-primary" disabled={isBookingSending} aria-busy={isBookingSending}>
+                {isBookingSending ? (
+                  <>
+                    <span className="button-spinner" aria-hidden="true" />
+                    Sending enquiry...
+                  </>
+                ) : (
+                  <>
+                    Send enquiry <span aria-hidden="true">→</span>
+                  </>
+                )}
+              </button>
+              <WhatsAppButton
+                message={`Hello ${siteConfig.company.companyName}, I would like to enquire about a trip.`}
+                getFormMessage={getBookingWhatsAppMessage}
+                onClick={closeBooking}
+              />
+            </div>
           </form>
           {bookingNotice && <p className="form-status" role="alert">{bookingNotice}</p>}
         </div>

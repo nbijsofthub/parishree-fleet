@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
 import { LocationAutocomplete } from "@/app/components/location-autocomplete";
+import { WhatsAppButton } from "@/app/components/whatsapp-button";
 
 export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) {
   const router = useRouter();
@@ -12,7 +13,6 @@ export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) 
   const [pickupDate, setPickupDate] = useState(initialTomorrow);
   const [dropDate, setDropDate] = useState(initialTomorrow);
   const [isSending, setIsSending] = useState(false);
-  const [successOpen, setSuccessOpen] = useState(false);
 
   useEffect(() => {
     const currentTomorrow = getTomorrowInIndia();
@@ -20,22 +20,6 @@ export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) 
     setPickupDate(currentTomorrow);
     setDropDate(currentTomorrow);
   }, []);
-
-  const dismissSuccess = useCallback(() => {
-    setSuccessOpen(false);
-    router.push("/");
-  }, [router]);
-
-  useEffect(() => {
-    if (!successOpen) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") dismissSuccess();
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [successOpen, dismissSuccess]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,7 +59,7 @@ export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) 
       formElement.reset();
       setPickupDate(tomorrow);
       setDropDate(tomorrow);
-      setSuccessOpen(true);
+      router.push("/");
     } catch (error) {
       console.error("Failed to submit quotation request.", error);
       setNotice("We couldn't reach the email service. Please try again in a moment.");
@@ -160,51 +144,77 @@ export function QuotationForm({ initialTomorrow }: { initialTomorrow: string }) 
             <textarea id="quote-requirements" name="requirements" rows={3} />
           </div>
         </div>
-        <button className="btn-primary" type="submit" disabled={isSending} aria-busy={isSending}>
-          {isSending ? (
-            <>
-              <span className="button-spinner" aria-hidden="true" />
-              Processing, please wait...
-            </>
-          ) : (
-            <>
-              Request my quotation
-              <span aria-hidden="true">→</span>
-            </>
-          )}
-        </button>
+        <div className="form-submit-actions">
+          <button className="btn-primary" type="submit" disabled={isSending} aria-busy={isSending}>
+            {isSending ? (
+              <>
+                <span className="button-spinner" aria-hidden="true" />
+                Processing, please wait...
+              </>
+            ) : (
+              <>
+                Request my quotation
+                <span aria-hidden="true">→</span>
+              </>
+            )}
+          </button>
+          <WhatsAppButton
+            message="Hello PariShree Tours & Travels, I would like to request a car rental quotation. Please assist me."
+            getFormMessage={buildQuotationWhatsAppMessage}
+            onClick={() => window.setTimeout(() => router.push("/"), 0)}
+          />
+        </div>
         {notice && <p className="form-status" role="alert">{notice}</p>}
       </form>
 
-      <div
-        className={`modal${successOpen ? " open" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="quotation-success-title"
-        aria-hidden={!successOpen}
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) dismissSuccess();
-        }}
-      >
-        <div className="modal-content quotation-success">
-          <button
-            className="modal-close"
-            type="button"
-            aria-label="Close confirmation"
-            onClick={dismissSuccess}
-          >
-            ×
-          </button>
-          <span className="badge">Request received</span>
-          <h2 id="quotation-success-title">Thank you for reaching out.</h2>
-          <p>Your request is being processed. A confirmation email has been sent to your address—please check your inbox.</p>
-          <button className="btn-primary" type="button" onClick={dismissSuccess}>Done</button>
-        </div>
-      </div>
     </div>
   );
 }
 
 function isResponseObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function buildQuotationWhatsAppMessage(formData: FormData): string {
+  const getValue = (name: string) => {
+    const value = formData.get(name);
+    return typeof value === "string" && value.trim() ? value.trim() : "Not provided";
+  };
+  const vehicleType = getValue("vehicleType");
+  const vehicleTypeLabels: Record<string, string> = {
+    all: "Any suitable vehicle",
+    hatchback: "Hatchback",
+    sedan: "Sedan",
+    mpv: "MPV",
+    suv: "SUV",
+    electric: "Electric"
+  };
+  const vehicleTypeLabel = vehicleTypeLabels[vehicleType] ?? vehicleType;
+
+  return [
+    "Hello PariShree Tours & Travels,",
+    "I would like to request a car rental quotation.",
+    "",
+    `Name: ${getValue("name")}`,
+    `Phone: ${getValue("phone")}`,
+    `Email: ${getValue("email")}`,
+    `Pickup: ${getValue("pickup")}`,
+    `Drop: ${getValue("drop")}`,
+    `Pickup date: ${formatWhatsAppDate(getValue("pickupDate"))}`,
+    `Drop date: ${formatWhatsAppDate(getValue("dropDate"))}`,
+    `Vehicle type: ${vehicleTypeLabel}`,
+    `Additional requirements: ${getValue("requirements")}`
+  ].join("\n");
+}
+
+function formatWhatsAppDate(value: string): string {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "Not provided";
+
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(date);
 }

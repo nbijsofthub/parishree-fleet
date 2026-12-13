@@ -33,17 +33,25 @@ export function SiteHeader({ companyName }: { companyName: string }) {
         {menuOpen ? "Close" : "Menu"}
       </button>
       <ul className="nav-links" id="primary-links">
-        {links.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className={pathname === href ? "active" : undefined}
-              onClick={() => setMenuOpen(false)}
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
+        {links.map(({ href, label }) => {
+          const isActive =
+            href === "/"
+              ? pathname === "/"
+              : pathname === href || pathname.startsWith(`${href}/`);
+
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                className={isActive ? "active" : undefined}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
       <Link href="/signin" className="btn-secondary">Sign In <span aria-hidden="true">↗</span></Link>
     </nav>
