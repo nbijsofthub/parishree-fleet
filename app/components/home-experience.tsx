@@ -291,7 +291,7 @@ export function HomeExperience({
               "https://www.google.com/maps/search/?api=1&query=PariShree%20Tours%20%26%20Travels%20Pune"
             }
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={
               googleRating.rating > 0
                 ? `Rated ${googleRating.rating.toFixed(1)} out of 5 from ${googleRating.reviewCount} Google reviews. Read our Google reviews`

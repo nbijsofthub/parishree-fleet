@@ -437,6 +437,9 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .footer-col a:hover { color: #fff; }
 .footer-col:first-child p { max-width: 250px; line-height: 1.8; }
 .footer-bottom { padding: 17px 0; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.48); font-size: 11px; }
+.footer-credit { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 4px; margin-right: min(-5vw, calc((1180px - 100vw) / 2)); margin-left: min(-5vw, calc((1180px - 100vw) / 2)); padding: 9px max(5vw, calc((100vw - 1180px) / 2)); border-top: 1px solid #d7eaf0; background: linear-gradient(105deg, #def2f8, #fff 50%, #e8f5f8); color: #506169; font-size: 11px; letter-spacing: .02em; text-align: center; }
+.footer-credit a { color: var(--green-deep); font-size: 12px; font-weight: 700; text-decoration: none; }
+.footer-credit a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 .modal { position: fixed; z-index: 50; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(13, 28, 21, .68); backdrop-filter: blur(4px); }
 .modal.open { display: flex; }
@@ -559,6 +562,7 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   .signin-page { min-height: 520px; padding: 46px 18px; background: #e9eee7; }
   .signin-card { padding: 29px 24px; }
   .site-footer { padding: 38px 24px 0; }
+  .footer-credit { margin-right: -24px; margin-left: -24px; padding-right: 24px; padding-left: 24px; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; }
   .footer-col:first-child { grid-column: 1 / -1; }
   .modal-content { padding: 25px 20px; }

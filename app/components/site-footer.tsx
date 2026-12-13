@@ -27,6 +27,9 @@ export function SiteFooter({ company }: { company: CompanyConfig }) {
       <div className="footer-bottom">
         &copy; {new Date().getFullYear()} {company.companyName}. Made for the journeys that matter.
       </div>
+      <div className="footer-credit">
+        <span>Designed &amp; Developed by <a href="https://nbijsoft.com" target="_blank" rel="noopener noreferrer">NBijSoft</a></span>
+      </div>
     </footer>
   );
 }
