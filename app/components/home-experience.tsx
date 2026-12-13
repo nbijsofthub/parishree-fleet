@@ -356,19 +356,27 @@ export function HomeExperience({
           </svg>
         </div>
         <div className="hero-note">
-          <span className="hero-note-mark" aria-hidden="true">✦</span>
           <span><strong>Every mile, considered.</strong>Comfort is in the details.</span>
         </div>
       </section>
 
       <section className="booking-intro" aria-labelledby="booking-intro-title">
-        <div className="booking-intro-copy">
-          <span className="eyebrow">Travel, your way</span>
-          <h2 id="booking-intro-title">How would you like to travel?</h2>
-          <p>Choose from hatchbacks, sedans, premium MPVs, Innova models and larger passenger vehicles. We serve short and long-distance journeys across India.</p>
+        <div className="booking-intro-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M12 36h8c6 0 10-4 10-10V12" />
+            <path d="m24 18 6-6 6 6" />
+            <circle cx="12" cy="36" r="4" />
+            <circle cx="30" cy="12" r="4" />
+          </svg>
         </div>
-        <ul className="booking-intro-points">
-          <li><span aria-hidden="true">✓</span><span><strong>Neat, clean vehicles</strong><small>Professional drivers for PariShree trips</small></span></li>
+        <div className="booking-intro-copy">
+          <span className="eyebrow">PariShree · Travel your way</span>
+          <h2 id="booking-intro-title">How would you like to travel?</h2>
+          <p>Local rides, long-distance trips and journeys across India.</p>
+        </div>
+        <ul className="booking-intro-points" aria-label="PariShree travel highlights">
+          <li><span aria-hidden="true">✓</span>Clean cars</li>
+          <li><span aria-hidden="true">✓</span>Professional drivers</li>
         </ul>
       </section>
 
@@ -712,7 +720,7 @@ export function HomeExperience({
               </div>
               <div className="booking-selected-vehicle-column">
                 <div
-                  className="booking-selected-vehicle-photo"
+                  className={`booking-selected-vehicle-photo${selectedVehicleOption?.image ? "" : " booking-selected-vehicle-photo-empty"}`}
                   title={selectedVehicleOption?.image ? selectedVehicleOption.label : undefined}
                 >
                   {selectedVehicleOption?.image ? (
@@ -726,9 +734,20 @@ export function HomeExperience({
                       decoding="async"
                     />
                   ) : (
-                    <span className="booking-selected-vehicle-photo-placeholder">
-                      <span aria-hidden="true">⌖</span>
-                      Select a vehicle to see its photo
+                    <span
+                      className="booking-selected-vehicle-photo-placeholder"
+                      role="img"
+                      aria-label="Select a vehicle to preview its photo"
+                    >
+                      <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="m8 29 2.7-9.1a4 4 0 0 1 3.8-2.9h19a4 4 0 0 1 3.8 2.9L40 29v8h-4.2a4.8 4.8 0 0 1-9.4 0h-4.8a4.8 4.8 0 0 1-9.4 0H8v-8Z" />
+                        <path d="m13 26 1.6-5.3a2 2 0 0 1 1.9-1.4h15a2 2 0 0 1 1.9 1.4L35 26H13Z" />
+                        <circle cx="16.9" cy="35.5" r="2.3" />
+                        <circle cx="31.1" cy="35.5" r="2.3" />
+                      </svg>
+                      <span className="booking-selected-vehicle-photo-caption" aria-hidden="true">
+                        Select a vehicle to see its photo
+                      </span>
                     </span>
                   )}
                 </div>
