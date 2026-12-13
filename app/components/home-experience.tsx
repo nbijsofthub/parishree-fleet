@@ -8,7 +8,7 @@ import type { GoogleRating } from "@/src/lib/google-rating";
 import { LocationAutocomplete } from "@/app/components/location-autocomplete";
 
 type FleetByType = Record<"airport" | "city" | "outstation" | "intercity", FleetVehicle[]>;
-type FleetCategory = "all" | "hatchback" | "sedan" | "mpv-suv" | "electric";
+type FleetCategory = "all" | "hatchback" | "sedan" | "mpv" | "electric" | "large";
 type VehiclePreferenceOption = {
   value: string;
   label: string;
@@ -23,8 +23,9 @@ const fleetFilters: { value: FleetCategory; label: string }[] = [
   { value: "all", label: "All vehicles" },
   { value: "hatchback", label: "Hatchbacks" },
   { value: "sedan", label: "Sedans" },
-  { value: "mpv-suv", label: "MPVs & SUVs" },
-  { value: "electric", label: "Electric" }
+  { value: "mpv", label: "MPVs (7 seater)" },
+  { value: "electric", label: "Electric" },
+  { value: "large", label: "Mass passenger" }
 ];
 
 export function HomeExperience({
@@ -66,17 +67,17 @@ export function HomeExperience({
   );
   const visibleVehicles = vehicles.filter((vehicle) => {
     const segment = vehicle.segment.toLowerCase();
-    const isElectric = vehicle.powertrain.toLowerCase() === "electric";
-
     switch (fleetCategory) {
       case "hatchback":
-        return segment.includes("hatchback") && !isElectric;
+        return segment.includes("hatchback");
       case "sedan":
         return segment.includes("sedan");
-      case "mpv-suv":
-        return (segment.includes("mpv") || segment.includes("suv")) && !isElectric;
+      case "mpv":
+        return segment.includes("mpv");
       case "electric":
-        return isElectric;
+        return vehicle.powertrain.toLowerCase() === "electric";
+      case "large":
+        return segment.includes("mass passenger");
       default:
         return true;
     }
@@ -95,7 +96,7 @@ export function HomeExperience({
         const categoryVehicle = vehicles.find((vehicle) =>
           category.value === "electric"
             ? vehicle.powertrain.toLowerCase() === "electric"
-            : vehicle.segment.toLowerCase().includes(category.value)
+            : vehicle.segment.toLowerCase().includes(category.value.replace("-", " "))
         );
         return {
           value: `category:${category.value}`,
@@ -278,7 +279,7 @@ export function HomeExperience({
         <div className="hero-content">
           <span className="eyebrow">PariShree Tours &amp; Travels · Pune</span>
           <h1>Arrive well.<br /><em>Travel beautifully.</em></h1>
-          <p>Thoughtful car journeys, trusted drivers, and the freedom to go wherever the day takes you.</p>
+          <p>Travel across Pune and all India with neat, clean vehicles, professional drivers, and self-drive options for short or long journeys.</p>
           <div className="hero-actions">
             <a className="btn-primary" href="#booking">Plan your journey <span aria-hidden="true">→</span></a>
             <Link className="btn-primary btn-outline" href="/services">Explore our services</Link>
@@ -360,13 +361,20 @@ export function HomeExperience({
         </div>
       </section>
 
+      <section className="booking-intro" aria-labelledby="booking-intro-title">
+        <div className="booking-intro-copy">
+          <span className="eyebrow">Travel, your way</span>
+          <h2 id="booking-intro-title">How would you like to travel?</h2>
+          <p>Choose from hatchbacks, sedans, premium MPVs, Innova models and larger passenger vehicles. We serve short and long-distance journeys across India.</p>
+        </div>
+        <ul className="booking-intro-points">
+          <li><span aria-hidden="true">✓</span><span><strong>Neat, clean vehicles</strong><small>Professional drivers for PariShree trips</small></span></li>
+        </ul>
+      </section>
+
       <div className="booking-container" id="booking">
         <div className="booking-body">
           <form onSubmit={handleSearch}>
-            <div className="booking-heading">
-              <h2>How would you like to travel?</h2>
-              <p>Choose your service, trip type, and vehicle preference.</p>
-            </div>
             <div className="booking-mode-switch" role="group" aria-label="Choose a rental service">
               <button
                 type="button"
@@ -736,9 +744,9 @@ export function HomeExperience({
 
       <section id="fleet" className="section">
         <div className="section-heading">
-          <span className="eyebrow">Pune fleet favorites</span>
-          <h2>Choose a car for your journey.</h2>
-          <p>Compact city cars, comfortable sedans, spacious MPVs and electric options for travel around Pune and beyond.</p>
+          <span className="eyebrow">A fleet for every journey</span>
+          <h2>Find the right ride for your trip.</h2>
+          <p>From compact city cars to premium EVs and people-movers, choose a vehicle for local rides or long-distance travel.</p>
         </div>
         <div className="fleet-filters" role="group" aria-label="Filter vehicles by category">
           {fleetFilters.map((filter) => (
@@ -759,7 +767,20 @@ export function HomeExperience({
             {visibleVehicles.map((vehicle) => (
               <article className="car-card" key={vehicle.id}>
                 <div className="vehicle-image">
-                  <img src={vehicle.image || vehicle.image_path || ""} alt={vehicle.imageAlt || `${vehicle.model} reference photo`} width={600} height={400} loading="lazy" decoding="async" />
+                  {vehicle.image || vehicle.image_path ? (
+                    <img src={vehicle.image || vehicle.image_path} alt={vehicle.imageAlt || `${vehicle.model} reference photo`} width={600} height={400} loading="lazy" decoding="async" />
+                  ) : (
+                    <div className="vehicle-image-placeholder" role="img" aria-label={`${vehicle.model} illustration; photo coming soon`}>
+                      <svg viewBox="0 0 160 84" aria-hidden="true">
+                        <path d="M22 55h116l-5-21a9 9 0 0 0-8-7l-12-2-12-13a10 10 0 0 0-8-4H61a13 13 0 0 0-10 5L39 26l-11 3a9 9 0 0 0-7 9v17Z" />
+                        <path d="m47 27 9-12a7 7 0 0 1 5-2h15v14H47Zm35-14h9a8 8 0 0 1 6 3l10 11H82V13Z" />
+                        <circle cx="47" cy="57" r="10" /><circle cx="117" cy="57" r="10" />
+                        <circle className="vehicle-placeholder-wheel" cx="47" cy="57" r="4" /><circle className="vehicle-placeholder-wheel" cx="117" cy="57" r="4" />
+                      </svg>
+                      <span>{vehicle.model}</span>
+                      <small>Photo coming soon</small>
+                    </div>
+                  )}
                   <span className="vehicle-label">{vehicle.segment}</span>
                   {vehicle.imageCredit && vehicle.imageCreditUrl && !vehicle.image?.startsWith("/") && !vehicle.image_path?.startsWith("/") && (
                     <div className="image-attribution">
@@ -819,10 +840,10 @@ export function HomeExperience({
 
       <section className="section">
         <div className="trust-strip" aria-label="Our service highlights">
-          <div className="trust-item"><strong>500+</strong><span>Verified vehicles</span></div>
-          <div className="trust-item"><strong>50+</strong><span>Cities covered</span></div>
-          <div className="trust-item"><strong>24/7</strong><span>Travel assistance</span></div>
-          <div className="trust-item"><strong>On time</strong><span>Every time we can</span></div>
+          <div className="trust-item"><strong>50+</strong><span>Verified self-drive vehicles</span></div>
+          <div className="trust-item"><strong>All India</strong><span>Travel coverage</span></div>
+          <div className="trust-item"><strong>Short &amp; long</strong><span>Distance journeys</span></div>
+          <div className="trust-item"><strong>Clean &amp; cared for</strong><span>Professional driver service</span></div>
         </div>
         <div className="cta-band">
           <div>

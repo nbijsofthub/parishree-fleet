@@ -184,13 +184,38 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   position: relative;
   z-index: 2;
   width: min(1180px, calc(100% - 48px));
-  margin: -70px auto 0;
+  margin: 0 auto;
   overflow: visible;
   border: 1px solid rgba(31, 43, 36, .07);
   border-radius: 8px;
   background: var(--paper);
   box-shadow: var(--shadow);
 }
+.booking-intro {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: min(1180px, calc(100% - 48px));
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  margin: -58px auto 18px;
+  padding: 23px 28px;
+  border: 1px solid rgba(31, 43, 36, .07);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgba(24, 45, 34, .1);
+}
+.booking-intro-copy { max-width: 650px; }
+.booking-intro .eyebrow { margin-bottom: 8px; }
+.booking-intro h2 { margin: 0 0 7px; color: var(--green-deep); font-family: Georgia, serif; font-size: clamp(24px, 3vw, 32px); font-weight: 500; }
+.booking-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+.booking-intro-points { display: grid; flex: 0 0 330px; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.booking-intro-points li { display: flex; align-items: center; gap: 10px; }
+.booking-intro-points li > span:first-child { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 700; }
+.booking-intro-points strong, .booking-intro-points small { display: block; }
+.booking-intro-points strong { color: var(--green-deep); font-size: 12px; }
+.booking-intro-points small { color: var(--muted); font-size: 11px; }
 .booking-body { padding: 27px 30px 30px; }
 .booking-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .booking-heading h2 { margin: 0; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
@@ -276,6 +301,8 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   .booking-preference-row { flex-direction: column; }
   .booking-selected-vehicle-column { flex: none; width: 100%; }
   .booking-selected-vehicle-photo-placeholder { min-height: 160px; }
+  .booking-intro { align-items: flex-start; }
+  .booking-intro-points { flex-basis: 290px; }
 }
 .booking-search-submit { min-width: 225px; white-space: nowrap; }
 .bottom-accent-bar { height: 3px; border-radius: 0 0 8px 8px; background: linear-gradient(90deg, var(--gold), var(--green)); }
@@ -300,6 +327,13 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .vehicle-image::after { position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(19, 43, 31, .12)); content: ""; }
 .vehicle-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .car-card:hover .vehicle-image img { transform: scale(1.04); }
+.vehicle-image-placeholder { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 18px; background: radial-gradient(ellipse at 50% 100%, rgba(201,157,84,.18), transparent 58%), linear-gradient(145deg, #edf2ec, #dce6dd); color: var(--green-deep); text-align: center; }
+.vehicle-image-placeholder svg { width: min(66%, 190px); margin-bottom: 6px; fill: #879d8b; stroke: #496556; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+.vehicle-image-placeholder svg path + path { fill: #dce6dd; }
+.vehicle-image-placeholder svg circle { fill: #25382e; stroke: none; }
+.vehicle-image-placeholder svg .vehicle-placeholder-wheel { fill: #d5dacd; }
+.vehicle-image-placeholder > span { font-family: Georgia, serif; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.vehicle-image-placeholder small { color: var(--muted); font-size: 10px; }
 .vehicle-label { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 6px 9px; border-radius: 2px; background: rgba(255, 254, 250, .93); color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .image-attribution { position: absolute; z-index: 2; right: 10px; bottom: 10px; left: 10px; width: fit-content; max-width: calc(100% - 20px); padding: 5px 7px; border-radius: 3px; background: rgba(255, 254, 250, .9); color: var(--green-deep); font-size: 9px; line-height: 1.35; }
 .image-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
@@ -444,7 +478,7 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .navbar { min-height: 70px; padding: 0 20px; }
   .logo { max-width: calc(100% - 130px); font-size: 15px; }
   .logo img { width: 36px; height: 36px; }
@@ -460,7 +494,9 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   .hero-note { right: 26px; bottom: 100px; }
   .hero-drive { bottom: 50px; height: 48px; }
   .hero-car { left: -190px; width: 180px; height: 52px; }
-  .booking-container { width: calc(100% - 28px); margin-top: -36px; }
+  .booking-intro { width: calc(100% - 28px); flex-direction: column; gap: 16px; margin-top: -42px; padding: 21px 18px; }
+  .booking-intro-points { width: 100%; flex-basis: auto; }
+  .booking-container { width: calc(100% - 28px); margin-top: 0; }
   .booking-body { padding: 22px 17px; }
   .booking-heading { display: block; margin-bottom: 16px; }
   .booking-heading h2 { margin-bottom: 4px; font-size: 21px; }

@@ -1,6 +1,7 @@
 import { EmailConfigurationError, sendQuotationEmails } from "@/src/lib/email-service";
 import { siteConfig } from "@/src/config/site-config";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
+import { sendQuotationWhatsAppNotification } from "@/src/lib/whatsapp-service";
 import {
   isRecord,
   isValidEmail,
@@ -97,7 +98,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    await sendQuotationEmails(quotation);
+    const [emailResult, whatsappResult] = await Promise.allSettled([
+      sendQuotationEmails(quotation),
+      sendQuotationWhatsAppNotification(quotation)
+    ]);
+
+    if (whatsappResult.status === "rejected") {
+      console.error("Failed to send the quotation WhatsApp notification.", whatsappResult.reason);
+    }
+    if (emailResult.status === "rejected") throw emailResult.reason;
+
     return Response.json({
       success: true,
       message: "Your request is being processed. A confirmation email has been sent."

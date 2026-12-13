@@ -112,12 +112,12 @@ Thank you,
 
 const vehicleCatalog = [
   {
-    model: "Maruti Suzuki WagonR",
+    model: "Maruti Suzuki WagonR / Tour H3",
     segment: "Hatchback",
     capacity: "5 seats",
     powertrain: "Petrol / CNG",
     image: "/assets/images/fleet/wagonr.jpg?v=2",
-    imageAlt: "Maruti Suzuki WagonR",
+    imageAlt: "Maruti Suzuki WagonR and Tour H3",
     imageCredit: "Photo: CarDekho",
     imageCreditUrl: "https://www.cardekho.com/maruti/wagon-r",
   },
@@ -130,26 +130,6 @@ const vehicleCatalog = [
     imageAlt: "Maruti Suzuki Celerio",
     imageCredit: "Photo: CarDekho",
     imageCreditUrl: "https://www.cardekho.com/maruti/celerio",
-  },
-  {
-    model: "Maruti Suzuki Tour H3",
-    segment: "Hatchback",
-    capacity: "5 seats",
-    powertrain: "Petrol / CNG",
-    image: "/assets/images/fleet/wagonr.jpg?v=2",
-    imageAlt: "Maruti Suzuki Tour H3",
-    imageCredit: "Photo: CarDekho",
-    imageCreditUrl: "https://www.cardekho.com/maruti/wagon-r",
-  },
-  {
-    model: "Tata Tiago iCNG",
-    segment: "Hatchback",
-    capacity: "5 seats",
-    powertrain: "Petrol / CNG",
-    image: "/assets/images/fleet/tiago.jpg?v=2",
-    imageAlt: "Tata Tiago iCNG",
-    imageCredit: "Photo: CarDekho",
-    imageCreditUrl: "https://www.cardekho.com/tata/tiago",
   },
   {
     model: "Maruti Suzuki Dzire Tour S",
@@ -172,17 +152,47 @@ const vehicleCatalog = [
     imageCreditUrl: "https://www.cardekho.com/hyundai/aura",
   },
   {
-    model: "Tata Tigor",
-    segment: "Sedan",
+    model: "Honda City",
+    segment: "Premium Sedan",
     capacity: "5 seats",
-    powertrain: "Petrol / CNG",
-    image: "/assets/images/fleet/tigor.jpg?v=2",
-    imageAlt: "Tata Tigor",
+    powertrain: "Petrol",
+    image: "/assets/images/fleet/honda-city.jpg?v=2",
+    imageAlt: "Honda City",
     imageCredit: "Photo: CarDekho",
-    imageCreditUrl: "https://www.cardekho.com/tata/tigor",
+    imageCreditUrl: "https://www.cardekho.com/honda/city",
   },
   {
-    model: "Maruti Suzuki Ertiga Tour M",
+    model: "Honda Amaze",
+    segment: "Sedan",
+    capacity: "5 seats",
+    powertrain: "Petrol",
+    image: "/assets/images/fleet/honda-amaze.jpg?v=2",
+    imageAlt: "Honda Amaze",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/honda/amaze",
+  },
+  {
+    model: "Tata Tigor EV",
+    segment: "Sedan",
+    capacity: "5 seats",
+    powertrain: "Electric",
+    image: "/assets/images/fleet/tigor-ev.jpg?v=2",
+    imageAlt: "Tata Tigor EV",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/tata/tigor-ev",
+  },
+  {
+    model: "MG Windsor EV",
+    segment: "Premium Sedan",
+    capacity: "5 seats",
+    powertrain: "Electric",
+    image: "/assets/images/fleet/mg-windsor-ev.jpg?v=2",
+    imageAlt: "MG Windsor EV",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/mg/windsor-ev",
+  },
+  {
+    model: "Maruti Suzuki Ertiga",
     segment: "MPV",
     capacity: "7 seats",
     powertrain: "Petrol / CNG",
@@ -202,7 +212,7 @@ const vehicleCatalog = [
     imageCreditUrl: "https://www.cardekho.com/toyota/innova-crysta",
   },
   {
-    model: "Toyota Innova Hycross",
+    model: "Toyota Innova HyCross",
     segment: "MPV",
     capacity: "7 seats",
     powertrain: "Petrol / Hybrid",
@@ -222,24 +232,44 @@ const vehicleCatalog = [
     imageCreditUrl: "https://www.cardekho.com/kia/carens",
   },
   {
-    model: "Tata Tiago EV",
-    segment: "Hatchback",
-    capacity: "5 seats",
+    model: "VinFast Limogreen",
+    segment: "Premium MPV",
+    capacity: "7 seats",
     powertrain: "Electric",
-    image: "/assets/images/fleet/tiago-ev.jpg?v=2",
-    imageAlt: "Tata Tiago EV",
+    image: "/assets/images/fleet/vinfast-limogreen.jpg?v=2",
+    imageAlt: "VinFast Limogreen",
     imageCredit: "Photo: CarDekho",
-    imageCreditUrl: "https://www.cardekho.com/tata/tiago-ev",
+    imageCreditUrl: "https://www.cardekho.com/vinfast/limo-green",
   },
   {
-    model: "VinFast VF 6",
-    segment: "SUV",
-    capacity: "5 seats",
-    powertrain: "Electric",
-    image: "/assets/images/fleet/vinfast-vf6.jpg?v=2",
-    imageAlt: "VinFast VF 6",
+    model: "Tempo Traveller",
+    segment: "Mass passenger",
+    capacity: "Group travel",
+    powertrain: "Configuration on request",
+    image: "/assets/images/fleet/tempo-traveller.jpg?v=2",
+    imageAlt: "Tempo Traveller",
     imageCredit: "Photo: CarDekho",
-    imageCreditUrl: "https://www.cardekho.com/vinfast/vf-6",
+    imageCreditUrl: "https://www.cardekho.com/force/urbania",
+  },
+  {
+    model: "Tata Winger",
+    segment: "Mass passenger",
+    capacity: "Group travel",
+    powertrain: "Configuration on request",
+    image: "/assets/images/fleet/tata-winger.jpg?v=2",
+    imageAlt: "Tata Winger",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/tata/winger",
+  },
+  {
+    model: "Force Urbania",
+    segment: "Mass passenger",
+    capacity: "Group travel",
+    powertrain: "Configuration on request",
+    image: "/assets/images/fleet/force-urbania.jpg?v=2",
+    imageAlt: "Force Urbania",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/force/urbania",
   }
 ] satisfies Omit<FleetVehicle, "id">[];
 
@@ -280,7 +310,7 @@ export const siteConfig = {
       { value: "hatchback", label: "Hatchback" },
       { value: "sedan", label: "Sedan" },
       { value: "mpv", label: "MPV" },
-      { value: "suv", label: "SUV" },
+      { value: "mass-passenger", label: "Mass passenger vehicles" },
       { value: "electric", label: "Electric" }
     ],
     locations: [
@@ -315,25 +345,25 @@ export const siteConfig = {
       name: "Pune to Mumbai",
       duration: "~3.5 hrs",
       priceLabel: "Affordable fares",
-      image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=85"
+      image: "/assets/images/fleet/innova-crysta.jpg?v=2"
     },
     {
       name: "Pune to Nashik",
       duration: "~4 hrs",
       priceLabel: "Affordable fares",
-      image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=85"
+      image: "/assets/images/fleet/ertiga.jpg?v=2"
     },
     {
       name: "Pune to Shirdi",
       duration: "~4.5 hrs",
       priceLabel: "Affordable fares",
-      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85"
+      image: "/assets/images/fleet/wagonr.jpg?v=2"
     },
     {
       name: "Pune to Hyderabad",
       duration: "~8 hrs",
       priceLabel: "Affordable fares",
-      image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=85"
+      image: "/assets/images/fleet/innova-hycross.jpg?v=2"
     }
   ]
 };

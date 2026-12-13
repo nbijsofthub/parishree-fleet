@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { siteConfig } from "@/src/config/site-config";
+import { formatNotificationDate } from "@/src/lib/date-utils";
 
 export interface QuotationEmailDetails {
   name: string;
@@ -35,15 +36,6 @@ function renderTemplate(template: string, values: Record<string, string>): strin
   return template.replace(/\{\{([a-zA-Z]+)\}\}/g, (placeholder, key: string) =>
     Object.hasOwn(values, key) ? values[key] : placeholder
   );
-}
-
-function formatEmailDate(value: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(`${value}T00:00:00.000Z`));
 }
 
 function createMailer() {
@@ -169,8 +161,8 @@ export async function sendQuotationEmails(details: QuotationEmailDetails): Promi
     },
     values: {
       ...details,
-      pickupDate: formatEmailDate(details.pickupDate),
-      dropDate: formatEmailDate(details.dropDate),
+      pickupDate: formatNotificationDate(details.pickupDate),
+      dropDate: formatNotificationDate(details.dropDate),
       requirements: details.requirements || "None provided.",
       companyName: siteConfig.company.companyName,
       replyTo: emailConfig.replyTo
@@ -190,8 +182,8 @@ export async function sendEnquiryEmails(details: EnquiryEmailDetails): Promise<v
     },
     values: {
       ...details,
-      travelDate: formatEmailDate(details.travelDate),
-      returnDate: details.returnDate ? formatEmailDate(details.returnDate) : "Not applicable",
+      travelDate: formatNotificationDate(details.travelDate),
+      returnDate: details.returnDate ? formatNotificationDate(details.returnDate) : "Not applicable",
       companyName: siteConfig.company.companyName,
       replyTo: emailConfig.replyTo
     }

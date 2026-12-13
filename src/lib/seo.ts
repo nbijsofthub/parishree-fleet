@@ -101,7 +101,7 @@ function getDefaultTitle(type: SEOPageType): string {
 
 function getDefaultDescription(type: SEOPageType): string {
   const descriptions: Record<SEOPageType, string> = {
-    home: `Book chauffeur-driven car rentals in Pune with ${SITE_NAME}. Choose airport transfers, city rides, outstation trips, and hourly rentals.`,
+    home: `Book car rentals in Pune with ${SITE_NAME} for airport transfers, city rides, outstation trips, and hourly rentals with professional drivers.`,
     services: `Explore airport transfers, corporate travel, outstation trips, and hourly car rentals in Pune and Maharashtra with ${SITE_NAME}.`,
     about: `Learn about ${SITE_NAME}, a Pune car rental service for airport transfers, city rides, and outstation journeys across Maharashtra.`,
     contact: `Contact ${SITE_NAME} in Bhekrai Nagar, Pune for car rental bookings, airport transfers, and outstation travel.`,
@@ -198,7 +198,7 @@ export function getWebsiteSchema() {
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: SITE_NAME,
-    description: `Chauffeur-driven car rentals in Pune by ${SITE_NAME}.`,
+    description: `Car rentals in Pune with ${SITE_NAME} and professional drivers.`,
     publisher: {
       "@id": `${SITE_URL}/#organization`
     }

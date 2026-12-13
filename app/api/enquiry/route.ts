@@ -1,5 +1,6 @@
 import { EmailConfigurationError, sendEnquiryEmails } from "@/src/lib/email-service";
 import { getTomorrowInIndia } from "@/src/lib/date-utils";
+import { sendEnquiryWhatsAppNotification } from "@/src/lib/whatsapp-service";
 import {
   isRecord,
   isValidEmail,
@@ -76,7 +77,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    await sendEnquiryEmails(enquiry);
+    const [emailResult, whatsappResult] = await Promise.allSettled([
+      sendEnquiryEmails(enquiry),
+      sendEnquiryWhatsAppNotification(enquiry)
+    ]);
+
+    if (whatsappResult.status === "rejected") {
+      console.error("Failed to send the enquiry WhatsApp notification.", whatsappResult.reason);
+    }
+    if (emailResult.status === "rejected") throw emailResult.reason;
+
     return Response.json({
       success: true,
       message: "Thank you for your enquiry. Our team will contact you soon."

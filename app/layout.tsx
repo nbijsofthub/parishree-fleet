@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description:
-    "Comfortable chauffeur-driven car rentals in Pune for airport transfers, city rides, and outstation journeys.",
+    `Comfortable car rentals in Pune with ${SITE_NAME} for airport transfers, city rides, and outstation journeys.`,
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} - chauffeur-driven car rentals in Pune`
+        alt: `${SITE_NAME} - car rentals in Pune with professional drivers`
       }
     ]
   },
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE_NAME} | Car Rentals in Pune`,
     description:
-      "Comfortable chauffeur-driven car rentals in Pune for airport transfers, city rides, and outstation journeys.",
+      `Comfortable car rentals in Pune with ${SITE_NAME} for airport transfers, city rides, and outstation journeys.`,
     images: ["/opengraph-image"]
   },
   robots: {

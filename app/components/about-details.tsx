@@ -12,10 +12,11 @@ export function AboutDetails() {
           <h2>Our Diverse Fleet Categories</h2>
           <p>Explore compact city cars, comfortable sedans, family-sized MPVs and electric options:</p>
           <ul className="fleet-list">
-            <li><strong>Hatchbacks:</strong> WagonR, Celerio, Tour H3, Tata Tiago</li>
-            <li><strong>Sedans:</strong> Dzire Tour S, Hyundai Aura, Tata Tigor</li>
-            <li><strong>MPVs &amp; SUVs:</strong> Ertiga Tour M, Innova Crysta, Innova Hycross, Kia Carens</li>
-            <li><strong>Electric:</strong> Tata Tiago EV and VinFast VF 6</li>
+            <li><strong>Hatchbacks:</strong> WagonR / Tour H3 and Celerio</li>
+            <li><strong>Sedans:</strong> Dzire, Hyundai Aura, Honda City, Honda Amaze, Tata Tigor EV and MG Windsor EV</li>
+            <li><strong>MPVs:</strong> Ertiga, Kia Carens, VinFast Limogreen, Innova Crysta and Innova HyCross</li>
+            <li><strong>Electric:</strong> Tata Tigor EV, VinFast Limogreen and MG Windsor</li>
+            <li><strong>Mass passenger:</strong> Tempo Travellers, Tata Winger and Force Urbania</li>
           </ul>
         </div>
         <div className="detail-section">

@@ -50,7 +50,7 @@ export default function ServicesPage() {
         includeService
         serviceType="Car Rental"
         serviceName="Car Rental Services in Pune"
-        serviceDescription="Chauffeur-driven car rentals for airport transfers, city rides, outstation trips, and hourly rentals across Maharashtra."
+        serviceDescription="PariShree car rentals with professional drivers for airport transfers, city rides, outstation trips, and hourly rentals across Maharashtra."
         includeBreadcrumbs
         breadcrumbs={[
           { name: "Home", url: "/" },

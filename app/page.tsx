@@ -8,7 +8,7 @@ import { buildPageSEO, SITE_NAME } from "@/src/lib/seo";
 
 const homeTitle = `Car Rentals in Pune | ${SITE_NAME}`;
 const homeDescription =
-  `Book chauffeur-driven car rentals in Pune with ${SITE_NAME}. Choose airport transfers, city rides, outstation trips, and hourly rentals.`;
+  `Book car rentals in Pune with ${SITE_NAME} for airport transfers, city rides, outstation trips, and hourly rentals with professional drivers.`;
 
 export const metadata: Metadata = buildPageSEO({
   path: "/",

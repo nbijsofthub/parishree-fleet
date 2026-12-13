@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "PariShree Tours & Travels - chauffeur-driven car rentals in Pune";
+  "PariShree Tours & Travels - car rentals in Pune with professional drivers";
 export const size = {
   width: 1200,
   height: 630

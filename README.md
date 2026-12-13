@@ -27,10 +27,10 @@ Company details, fleet vehicles, booking options, and popular routes are maintai
 
 - `GET /api/company` reads the company profile from `siteConfig.company`.
 - `GET /api/fleet?type=self-drive&vehicleType=all` reads the configured fleet and supports `airport`, `city`, `outstation`, `intercity`, `self-drive`, and `vision-plus` types.
-- `POST /api/quotation` validates a quotation request and emails the configured admin recipients and customer.
-- `POST /api/enquiry` validates a homepage vehicle or route enquiry and emails the configured admin recipients and customer.
+- `POST /api/quotation` validates a quotation request, emails the configured admin recipients and customer, and optionally sends an admin WhatsApp notification.
+- `POST /api/enquiry` validates a homepage vehicle or route enquiry, emails the configured admin recipients and customer, and optionally sends an admin WhatsApp notification.
 - The company, fleet, and booking configuration is centralized in `src/config/site-config.ts`.
-- Quotation and homepage enquiry submissions are sent to the configured admin recipients, with a confirmation email to the customer. Success is shown only after both emails are accepted by the SMTP server. Sign-in remains UI-only and does not send or store credentials.
+- Quotation and homepage enquiry submissions are sent to the configured admin recipients, with a confirmation email to the customer. Success is shown only after both emails are accepted by the SMTP server; optional WhatsApp admin delivery is best-effort and logged independently. Sign-in remains UI-only and does not send or store credentials.
 - To connect a lightweight database later, replace the accessors in `src/lib/data-source.ts`; no database provider or booking-write endpoint is configured yet.
 
 ## Email setup
@@ -41,6 +41,18 @@ Company details, fleet vehicles, booking options, and popular routes are maintai
 
 Templates support `{{name}}`, `{{email}}`, `{{phone}}`, `{{pickup}}`, `{{drop}}`, `{{pickupDate}}`, `{{dropDate}}`, `{{travelDate}}`, `{{enquiryAbout}}`, `{{vehicleType}}`, `{{requirements}}`, `{{companyName}}`, and `{{replyTo}}`. Without valid SMTP settings or if either email fails, the form reports an error instead of showing a sent confirmation.
 
+### WhatsApp Cloud API notifications
+
+WhatsApp is an optional additional channel. It sends enquiry and quotation details to the business admin number only; customer confirmations continue by email. It uses Meta WhatsApp Business Cloud API approved templates for these business-initiated notifications.
+
+Add these server-only settings to `.env.local` and Azure App Service Environment variables. Keep the access token in a secret store; never commit it or expose it to client-side code.
+
+- `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_GRAPH_API_VERSION` from the Meta app.
+- `WHATSAPP_TEMPLATE_LANGUAGE`, `WHATSAPP_ENQUIRY_TEMPLATE`, and `WHATSAPP_QUOTATION_TEMPLATE`, matching the approved template locale and names.
+- Optionally `WHATSAPP_ADMIN_TO`, as one or more comma-separated international-format phone numbers. If omitted, notifications go to `company.companyMobileNo` (`+91 77981 55013`).
+
+The approved enquiry template body must use these placeholders in order: `{{1}}` name, `{{2}}` email, `{{3}}` phone, `{{4}}` enquiry about, `{{5}}` pickup, `{{6}}` drop, `{{7}}` travel date, `{{8}}` return date. The quotation template order is: `{{1}}` name, `{{2}}` email, `{{3}}` phone, `{{4}}` pickup, `{{5}}` drop, `{{6}}` pickup date, `{{7}}` drop date, `{{8}}` vehicle type, `{{9}}` requirements. Missing settings leave email delivery working and log that WhatsApp was skipped; API/configuration failures are logged without exposing the access token.
+
 ## Azure App Service deployment
 
 The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds the Next.js standalone output and deploys it to a Linux Azure App Service on pushes to `main` or when manually triggered.
@@ -50,6 +62,7 @@ The GitHub Actions workflow in `.github/workflows/azure-app-service.yml` builds 
 3. In GitHub repository **Settings → Secrets and variables → Actions**, add the `AZURE_WEBAPP_NAME` variable and the `AZURE_WEBAPP_PUBLISH_PROFILE` secret containing the full publish-profile file contents. The current workflow uses this long-lived credential; consider switching to OpenID Connect for stronger deployment security.
 4. In Azure App Service **Settings → Environment variables**, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS`. Keep the SMTP password in Azure settings or reference it from Azure Key Vault; don't put it in the repository or GitHub workflow.
 5. Configure the sender, admin recipients, and email templates in `src/config/site-config.ts`. The SMTP account must be allowed to send as the configured sender address.
+6. To enable WhatsApp, add the `WHATSAPP_*` settings above in Azure App Service **Settings → Environment variables**. Save and restart the app. Check **Monitoring → Log stream** for WhatsApp delivery errors.
 
 ### Slow first load (cold start)
 
