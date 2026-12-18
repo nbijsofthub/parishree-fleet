@@ -12,7 +12,7 @@ export function AboutDetails() {
           <h2>Our Diverse Fleet Categories</h2>
           <p>Explore compact city cars, comfortable sedans, family-sized MPVs and electric options:</p>
           <ul className="fleet-list">
-            <li><strong>Hatchbacks:</strong> WagonR / Tour H3 and Celerio</li>
+            <li><strong>Hatchbacks:</strong> WagonR / Tour H3, Celerio and Nexa Ignis</li>
             <li><strong>Sedans:</strong> Dzire, Hyundai Aura, Honda City, Honda Amaze, Tata Tigor EV and MG Windsor EV</li>
             <li><strong>MPVs:</strong> Ertiga, Kia Carens, VinFast Limogreen, Innova Crysta and Innova HyCross</li>
             <li><strong>Electric:</strong> Tata Tigor EV, VinFast Limogreen and MG Windsor</li>

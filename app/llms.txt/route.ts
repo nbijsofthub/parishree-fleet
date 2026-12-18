@@ -21,7 +21,7 @@ export function GET() {
     "- Corporate travel and hourly or daily rentals",
     "",
     "## Fleet",
-    "- Hatchbacks: Maruti Suzuki WagonR / Tour H3 and Celerio",
+    "- Hatchbacks: Maruti Suzuki WagonR / Tour H3, Celerio, and Nexa Maruti Suzuki Ignis",
     "- Sedans: Maruti Suzuki Dzire, Hyundai Aura, Honda City, Honda Amaze, Tata Tigor EV, and MG Windsor EV",
     "- MPVs: Maruti Suzuki Ertiga, Kia Carens, VinFast Limogreen, Toyota Innova Crysta, and Innova HyCross",
     "- Electric: Tata Tigor EV, VinFast Limogreen, and MG Windsor",

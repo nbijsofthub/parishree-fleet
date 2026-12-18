@@ -132,6 +132,16 @@ const vehicleCatalog = [
     imageCreditUrl: "https://www.cardekho.com/maruti/celerio",
   },
   {
+    model: "Nexa Maruti Suzuki Ignis",
+    segment: "Hatchback",
+    capacity: "5 seats",
+    powertrain: "Petrol / CNG",
+    image: "/assets/images/fleet/nexa-ignis.jpg?v=1",
+    imageAlt: "Nexa Maruti Suzuki Ignis",
+    imageCredit: "Photo: CarDekho",
+    imageCreditUrl: "https://www.cardekho.com/carmodels/Maruti/Maruti_Ignis",
+  },
+  {
     model: "Maruti Suzuki Dzire Tour S",
     segment: "Sedan",
     capacity: "5 seats",
