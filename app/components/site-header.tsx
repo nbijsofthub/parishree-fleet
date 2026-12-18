@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ThemeToggle } from "@/app/components/theme-toggle";
 
 const links = [
   { href: "/", label: "Home" },
@@ -53,6 +54,7 @@ export function SiteHeader({ companyName }: { companyName: string }) {
           );
         })}
       </ul>
+      <ThemeToggle />
       <Link href="/signin" className="btn-secondary">Sign In <span aria-hidden="true">↗</span></Link>
     </nav>
   );

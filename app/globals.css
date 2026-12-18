@@ -87,6 +87,11 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .nav-links a.active { background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(22, 76, 59, .2); }
 .nav-links a.active:hover { background: var(--green-deep); color: #fff; }
 .nav-menu-toggle { display: none; }
+.theme-toggle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 2px; padding: 3px; border: 1px solid #9aa99e; border-radius: 99px; background: #fffefa; box-shadow: 0 1px 4px rgba(24, 45, 34, .12); }
+.theme-toggle-option { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
+.theme-toggle-option:hover:not([aria-pressed="true"]) { background: var(--green-soft); color: var(--green); }
+.theme-toggle-option[aria-pressed="true"] { background: var(--green); color: #fff; box-shadow: 0 2px 6px rgba(22, 76, 59, .22); }
+.theme-toggle-option svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .btn-primary, .btn-secondary, .submit-btn, .btn-toggle {
   display: inline-flex;
   min-height: 46px;
@@ -105,7 +110,7 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
   transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
 .btn-primary:hover, .btn-secondary:hover, .submit-btn:hover { transform: translateY(-1px); border-color: var(--green-deep); background: var(--green-deep); }
-.btn-primary:focus-visible, .btn-secondary:focus-visible, .submit-btn:focus-visible, .btn-toggle:focus-visible,
+.btn-primary:focus-visible, .btn-secondary:focus-visible, .submit-btn:focus-visible, .btn-toggle:focus-visible, .theme-toggle-option:focus-visible,
 .nav-menu-toggle:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid rgba(201, 157, 84, .55);
   outline-offset: 3px;
@@ -674,3 +679,99 @@ h1, .display-title { font-family: Georgia, "Times New Roman", serif; font-weight
 .breadcrumb-separator {
   color: var(--line);
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e7eee8;
+  --muted: #aab6ad;
+  --green: #70b887;
+  --green-deep: #e4eee6;
+  --green-soft: #293a30;
+  --cream: #121714;
+  --paper: #1b231f;
+  --line: #354139;
+  --gold: #d8b36b;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+}
+
+html[data-theme="dark"] body { color: var(--ink); background: var(--cream); }
+html[data-theme="dark"] .navbar { border-bottom-color: rgba(255,255,255,.08); background: rgba(18, 23, 20, .95); }
+html[data-theme="dark"] .nav-links a { color: #c1ccc4; }
+html[data-theme="dark"] .nav-links a:hover { color: #fff; background: #293a30; }
+html[data-theme="dark"] .nav-links a.active,
+html[data-theme="dark"] .nav-links a.active:hover { background: #285d43; color: #fff; }
+html[data-theme="dark"] .theme-toggle { border-color: #45554a; background: #1b231f; }
+html[data-theme="dark"] .theme-toggle-option { color: #aab6ad; }
+html[data-theme="dark"] .theme-toggle-option[aria-pressed="true"] { background: #347653; color: #fff; }
+html[data-theme="dark"] .theme-toggle-option:hover:not([aria-pressed="true"]) { background: #293a30; color: #e0ebe2; }
+html[data-theme="dark"] .nav-menu-toggle { border-color: #45554a; color: #e0ebe2; }
+html[data-theme="dark"] .nav-menu-toggle:hover { border-color: #70b887; background: #293a30; }
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .submit-btn,
+html[data-theme="dark"] .fleet-filter.active,
+html[data-theme="dark"] .fleet-filter:hover,
+html[data-theme="dark"] .booking-trip-toggle button[aria-pressed="true"],
+html[data-theme="dark"] .btn-toggle:hover { border-color: #347653; background: #285d43; color: #fff; }
+html[data-theme="dark"] .booking-container { border-color: #334138; background: linear-gradient(135deg, #1d2922, #202c25 52%, #1d2922); }
+html[data-theme="dark"] .booking-mode-option,
+html[data-theme="dark"] .booking-trip-toggle,
+html[data-theme="dark"] .input-box,
+html[data-theme="dark"] .date-box,
+html[data-theme="dark"] .booking-vehicle-options,
+html[data-theme="dark"] .booking-vehicle-option-image,
+html[data-theme="dark"] .location-suggestions,
+html[data-theme="dark"] .booking-trip-summary,
+html[data-theme="dark"] .input-icon,
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea { border-color: var(--line); background: #202923; color: var(--ink); }
+html[data-theme="dark"] .booking-mode-option[aria-pressed="true"] { border-color: #438263; background: #263d30; }
+html[data-theme="dark"] .booking-mode-icon,
+html[data-theme="dark"] .swap-locations { border-color: #3b4a40; background: #29362e; color: #c9e2d0; }
+html[data-theme="dark"] .booking-trip-toggle { background: #18201b; }
+html[data-theme="dark"] .booking-vehicle-option:hover,
+html[data-theme="dark"] .booking-vehicle-option.active,
+html[data-theme="dark"] .location-suggestion:hover,
+html[data-theme="dark"] .location-suggestion.active { background: #293a30; }
+html[data-theme="dark"] .booking-vehicle-option[aria-selected="true"] { box-shadow: inset 0 0 0 1px #547b60; }
+html[data-theme="dark"] .booking-selected-vehicle-photo-placeholder { background: radial-gradient(circle, #28352d, #1b2921); }
+html[data-theme="dark"] .booking-selected-vehicle-photo-placeholder svg circle { stroke: #1b231f; }
+html[data-theme="dark"] .input-box:focus-within,
+html[data-theme="dark"] .date-box:focus-within,
+html[data-theme="dark"] .form-group input:focus,
+html[data-theme="dark"] .form-group select:focus,
+html[data-theme="dark"] .form-group textarea:focus,
+html[data-theme="dark"] .input-icon:focus-within { border-color: #70b887; }
+html[data-theme="dark"] .clear-btn { color: #aab6ad; }
+html[data-theme="dark"] .vehicle-image { background: linear-gradient(135deg, #26352c, #1b251f); }
+html[data-theme="dark"] .vehicle-image-placeholder { background: radial-gradient(ellipse at 50% 100%, rgba(201,157,84,.12), transparent 58%), linear-gradient(145deg, #26352c, #1b251f); }
+html[data-theme="dark"] .vehicle-image-placeholder svg { fill: #637d69; stroke: #b2c7b6; }
+html[data-theme="dark"] .vehicle-image-placeholder svg path + path { fill: #34443a; }
+html[data-theme="dark"] .vehicle-image-placeholder svg circle { fill: #101713; }
+html[data-theme="dark"] .vehicle-image-placeholder svg .vehicle-placeholder-wheel { fill: #aab6ad; }
+html[data-theme="dark"] .vehicle-label,
+html[data-theme="dark"] .image-attribution { background: rgba(25, 34, 29, .94); color: #e2ebe4; }
+html[data-theme="dark"] .routes-section,
+html[data-theme="dark"] .reviews-section { background: #171e1a; }
+html[data-theme="dark"] .reviews-empty-state,
+html[data-theme="dark"] .gallery-empty-state { background: #1b231f; }
+html[data-theme="dark"] .review-stars-empty { color: #566158; }
+html[data-theme="dark"] .gallery-empty-icon { border-color: #3b4a40; background: #26352c; }
+html[data-theme="dark"] .trust-strip { background: #354139; }
+html[data-theme="dark"] .page-hero { background: #202a24; }
+html[data-theme="dark"] .about-card,
+html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .signin-card { background: var(--paper); }
+html[data-theme="dark"] .highlight-box,
+html[data-theme="dark"] .fleet-list li,
+html[data-theme="dark"] .booking-trip-summary { background: #202923; }
+html[data-theme="dark"] .service-icon { border-color: #3b4a40; }
+html[data-theme="dark"] .service-card li,
+html[data-theme="dark"] .form-group label { color: #c0cbc3; }
+html[data-theme="dark"] .map-wrap { border-color: var(--line); background: #202923; }
+html[data-theme="dark"] .form-status { border-color: #66532f; background: #342d1e; color: #f0d99f; }
+html[data-theme="dark"] .signin-page { background: linear-gradient(120deg, #202a24 0 48%, #121714 48%); }
+html[data-theme="dark"] .input-icon input { color: var(--ink); }
+html[data-theme="dark"] .footer-credit { border-top-color: #34463d; background: linear-gradient(105deg, #1e3028, #26362e 50%, #1b2b24); color: #c2cec5; }
+html[data-theme="dark"] .footer-credit a { color: #cde2d2; }

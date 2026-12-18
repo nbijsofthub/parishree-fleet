@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { SiteFooter } from "@/app/components/site-footer";
 import { SiteHeader } from "@/app/components/site-header";
 import SchemaMarkup from "@/app/components/schema-markup";
@@ -63,8 +64,21 @@ export default async function RootLayout({
   const company = await getCompanyConfig();
 
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth">
+    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <Script id="theme-preference" strategy="beforeInteractive">
+          {`(() => {
+            let savedTheme;
+            try {
+              const storedTheme = window.localStorage.getItem("parishree-theme");
+              if (storedTheme === "light" || storedTheme === "dark") savedTheme = storedTheme;
+            } catch (error) {
+              console.warn("Could not read the saved color theme.", error);
+            }
+            document.documentElement.dataset.theme =
+              savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          })();`}
+        </Script>
         <SchemaMarkup
           includeOrganization
           includeLocalBusiness
