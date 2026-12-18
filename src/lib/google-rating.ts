@@ -1,9 +1,18 @@
 import { siteConfig } from "@/src/config/site-config";
 
+export interface GoogleReview {
+  rating: number;
+  text: string;
+  authorName: string;
+  authorUrl?: string;
+  relativePublishTimeDescription: string;
+}
+
 export interface GoogleRating {
   rating: number;
   reviewCount: number;
   profileUrl: string;
+  reviews: GoogleReview[];
 }
 
 export async function getGoogleRating(): Promise<GoogleRating> {
@@ -28,7 +37,8 @@ export async function getGoogleRating(): Promise<GoogleRating> {
       {
         headers: {
           "X-Goog-Api-Key": apiKey,
-          "X-Goog-FieldMask": "rating,userRatingCount,googleMapsUri"
+          "X-Goog-FieldMask":
+            "rating,userRatingCount,googleMapsUri,reviews.rating,reviews.text,reviews.authorAttribution,reviews.relativePublishTimeDescription"
         },
         next: { revalidate: 86400 }
       }
@@ -45,6 +55,12 @@ export async function getGoogleRating(): Promise<GoogleRating> {
       rating?: unknown;
       userRatingCount?: unknown;
       googleMapsUri?: unknown;
+      reviews?: {
+        rating?: unknown;
+        text?: { text?: unknown };
+        authorAttribution?: { displayName?: unknown; uri?: unknown };
+        relativePublishTimeDescription?: unknown;
+      }[];
     };
 
     if (typeof data.rating !== "number" || data.rating <= 0) {
@@ -65,7 +81,34 @@ export async function getGoogleRating(): Promise<GoogleRating> {
       profileUrl:
         typeof data.googleMapsUri === "string" && data.googleMapsUri
           ? data.googleMapsUri
-          : fallback.profileUrl
+          : fallback.profileUrl,
+      reviews:
+        data.reviews?.flatMap((review) => {
+          const text = review.text?.text;
+          const authorName = review.authorAttribution?.displayName;
+          if (
+            typeof review.rating !== "number" ||
+            typeof text !== "string" ||
+            !text ||
+            typeof authorName !== "string" ||
+            !authorName
+          ) {
+            return [];
+          }
+          return [{
+            rating: review.rating,
+            text,
+            authorName,
+            authorUrl:
+              typeof review.authorAttribution?.uri === "string"
+                ? review.authorAttribution.uri
+                : undefined,
+            relativePublishTimeDescription:
+              typeof review.relativePublishTimeDescription === "string"
+                ? review.relativePublishTimeDescription
+                : ""
+          }];
+        }) ?? fallback.reviews
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown request error";

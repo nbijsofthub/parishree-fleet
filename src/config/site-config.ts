@@ -13,6 +13,17 @@ export interface FleetVehicle {
   imageLicenseUrl?: string;
 }
 
+export interface TravelGalleryItem {
+  id: string;
+  title: string;
+  location: string;
+  image: string;
+  imageAlt: string;
+  caption?: string;
+  imageCredit?: string;
+  imageCreditUrl?: string;
+}
+
 const company = {
   companyName: "PariShree Tours & Travels",
   companyAddress: "Bhekrai Nagar, Hadapsar, Pune, Maharashtra 411028",
@@ -312,8 +323,11 @@ export const siteConfig = {
   googleRating: {
     rating: 0,
     reviewCount: 0,
-    profileUrl: ""
+    profileUrl:
+      "https://www.google.com/maps/place/PariShree+Tours+and+Travels/@18.4810742,73.958323,17z/data=!3m1!4b1!4m6!3m5!1s0x3bc2e9d93005ac3d:0x4846afab32e90e9e!8m2!3d18.4810742!4d73.958323!16s%2Fg%2F11_284tp8y?entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D",
+    reviews: []
   },
+  travelGallery: [] as TravelGalleryItem[],
   booking: {
     vehicleCategories: [
       { value: "all", label: "All Categories" },

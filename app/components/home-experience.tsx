@@ -859,7 +859,7 @@ export function HomeExperience({
       </section>
 
       <div className="routes-section">
-        <section className="section">
+        <section className="section" id="routes">
           <div className="section-heading">
             <span className="eyebrow">A few favorite routes</span>
             <h2>Made for the open road.</h2>
@@ -885,6 +885,113 @@ export function HomeExperience({
           </div>
         </section>
       </div>
+
+      <section id="reviews" className="section reviews-section">
+        <div className="section-heading">
+          <span className="eyebrow">From our passengers</span>
+          <h2>Reviews that keep us moving.</h2>
+          <p>Read feedback shared by our customers on Google, or leave a review after your journey.</p>
+        </div>
+        {googleRating.reviews.length ? (
+          <div className="review-grid">
+            {googleRating.reviews.map((review, index) => (
+              <article className="review-card" key={`${review.authorName}-${index}`}>
+                <div className="review-card-heading">
+                  <span className="review-stars" aria-label={`${review.rating} out of 5 stars`}>
+                    {"★".repeat(Math.max(0, Math.min(5, Math.round(review.rating))))}
+                    <span className="review-stars-empty">
+                      {"★".repeat(5 - Math.max(0, Math.min(5, Math.round(review.rating))))}
+                    </span>
+                  </span>
+                  <span className="review-google-label">Google review</span>
+                </div>
+                <p className="review-copy">“{review.text}”</p>
+                <div className="review-author">
+                  {review.authorUrl ? (
+                    <a href={review.authorUrl} target="_blank" rel="noopener noreferrer">
+                      {review.authorName}
+                    </a>
+                  ) : (
+                    <span>{review.authorName}</span>
+                  )}
+                  {review.relativePublishTimeDescription && (
+                    <span>{review.relativePublishTimeDescription}</span>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="reviews-empty-state">
+            <span className="reviews-empty-mark" aria-hidden="true">G</span>
+            <div>
+              <h3>See what customers are saying on Google</h3>
+              <p>Visit our Google listing to read customer reviews and share your experience.</p>
+            </div>
+          </div>
+        )}
+        <div className="reviews-actions">
+          {googleRating.rating > 0 && (
+            <span className="reviews-summary">
+              <strong>{googleRating.rating.toFixed(1)} / 5</strong>
+              {googleRating.reviewCount > 0 && (
+                <span>from {googleRating.reviewCount.toLocaleString("en-IN")} reviews</span>
+              )}
+            </span>
+          )}
+          <a
+            className="btn-secondary"
+            href={googleRating.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Google reviews <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p className="reviews-attribution">Reviews are provided by Google.</p>
+      </section>
+
+      <section id="gallery" className="section travel-gallery-section">
+        <div className="section-heading">
+          <span className="eyebrow">The journey is the destination</span>
+          <h2>Moments from the road.</h2>
+          <p>A gallery of the places and journeys our passengers have explored with us.</p>
+        </div>
+        {siteConfig.travelGallery.length ? (
+          <div className="travel-gallery-grid">
+            {siteConfig.travelGallery.map((item) => (
+              <article className="travel-gallery-card" key={item.id}>
+                <img src={item.image} alt={item.imageAlt} width={800} height={600} loading="lazy" decoding="async" />
+                <div className="travel-gallery-caption">
+                  <span>{item.location}</span>
+                  <h3>{item.title}</h3>
+                  {item.caption && <p>{item.caption}</p>}
+                  {item.imageCredit && item.imageCreditUrl && (
+                    <a href={item.imageCreditUrl} target="_blank" rel="noopener noreferrer">
+                      Photo: {item.imageCredit}
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="gallery-empty-state">
+            <span className="gallery-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" focusable="false">
+                <rect x="5" y="8" width="38" height="32" rx="3" />
+                <circle cx="17" cy="19" r="3" />
+                <path d="m8 36 11-11 7 7 5-5 9 9" />
+              </svg>
+            </span>
+            <div>
+              <h3>Our trip gallery is on its way.</h3>
+              <p>We’ll share real journey photos here as they become available.</p>
+              <a href="#routes">Explore our popular routes <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        )}
+      </section>
 
       <section className="section">
         <div className="trust-strip" aria-label="Our service highlights">
